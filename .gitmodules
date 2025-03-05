@@ -1,0 +1,6 @@
+[submodule "libs/tann_masi"]
+	path = libs/tann_masi
+	url = https://github.com/filippo-masi/TANN-multiscale.git
+[submodule "libs/randommaterial"]
+	path = libs/randommaterial
+	url = https://github.com/ukhrist/RandomMaterial.git
