@@ -1,0 +1,27 @@
+{
+  "database": "Zotero",
+  "noteImportFolder": "",
+  "pdfExportImageDPI": 120,
+  "pdfExportImageFormat": "jpg",
+  "pdfExportImageQuality": 90,
+  "citeFormats": [
+    {
+      "name": "Nature format",
+      "format": "formatted-citation",
+      "cslStyle": "Nature"
+    }
+  ],
+  "exportFormats": [
+    {
+      "name": "Create Literature Note",
+      "outputPathTemplate": "literature_notes/{{citekey}}.md",
+      "imageOutputPathTemplate": "literature_notes/{{citekey}}/",
+      "imageBaseNameTemplate": "image",
+      "templatePath": "zotero/literature_notes_template.md",
+      "cslStyle": "nature"
+    }
+  ],
+  "citeSuggestTemplate": "[[{{citekey}}]]",
+  "openNoteAfterImport": false,
+  "whichNotesToOpenAfterImport": "first-imported-note"
+}

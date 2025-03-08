@@ -1,0 +1,228 @@
+{
+  "main": {
+    "id": "d5329c2db4db2683",
+    "type": "split",
+    "children": [
+      {
+        "id": "e0ca642e861a6dfd",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c6916d074949d513",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "literature_notes/bargmannGeneration3DRepresentative2018.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "bargmannGeneration3DRepresentative2018"
+            }
+          },
+          {
+            "id": "3ba0d98884c6605a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "eisenhardtSurrogateMaterialMicrostructure"
+            }
+          },
+          {
+            "id": "bbb5a9dcf522a13e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Dataview.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Dataview"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "589c797b6972e1e4",
+    "type": "split",
+    "children": [
+      {
+        "id": "a91516448c90a416",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f918624939c83281",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "d3abb58482dfbe5e",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "1406bc390cbf8945",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "893b19a114f19d72",
+    "type": "split",
+    "children": [
+      {
+        "id": "d7535f33e613fbfd",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "37fd2c0b6141b7f6",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Dataview.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Dataview"
+            }
+          },
+          {
+            "id": "eebe2be12febd656",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Welcome.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Welcome"
+            }
+          },
+          {
+            "id": "b0fec482ebcc46f0",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "04bdfabcdc6b8790",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Dataview.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Dataview"
+            }
+          },
+          {
+            "id": "e1a290190a181a56",
+            "type": "leaf",
+            "state": {
+              "type": "ReferenceListView",
+              "state": {},
+              "icon": "quote-glyph",
+              "title": "References"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false
+    }
+  },
+  "active": "bbb5a9dcf522a13e",
+  "lastOpenFiles": [
+    "literature_notes/bargmannGeneration3DRepresentative2018.md",
+    "zotero/literature_notes_template.md",
+    "Dataview.md",
+    "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
+    "notes/image-analysis.md",
+    "zotero/TANN project.json",
+    "bibliography.bib",
+    "advanced-research-workflow.md",
+    "literature_notes_template_2.md",
+    "Swantje Bargmann.md",
+    "notes/numerical_simulations.md",
+    "zotero/bibliography.bib",
+    "literature_notes",
+    "notes/Feuille de route.md",
+    "Welcome.md"
+  ]
+}

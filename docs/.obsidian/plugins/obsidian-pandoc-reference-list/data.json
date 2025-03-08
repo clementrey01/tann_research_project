@@ -1,0 +1,19 @@
+{
+  "pathToPandoc": "/home/clement/anaconda3/bin/pandoc",
+  "tooltipDelay": 400,
+  "zoteroGroups": [
+    {
+      "id": 1,
+      "name": "Ma bibliothèque"
+    }
+  ],
+  "renderCitations": true,
+  "renderCitationsReadingMode": true,
+  "renderLinkCitations": true,
+  "pathToBibliography": "/home/clement/tann-research-project/docs/zotero/bibliography.json",
+  "hideLinks": true,
+  "cslLang": "en-US",
+  "showCitekeyTooltips": true,
+  "pullFromZotero": false,
+  "cslStyleURL": "https://raw.githubusercontent.com/citation-style-language/styles/master/nature.csl"
+}
