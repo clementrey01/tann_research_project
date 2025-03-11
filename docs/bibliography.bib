@@ -11,7 +11,7 @@
   doi = {10.1016/j.pmatsci.2018.02.003},
   urldate = {2025-03-07},
   abstract = {This work reviews state of the art representative volume element (RVE) generation techniques for heterogeneous materials. To this end, we present a systematic classification considering a wide range of heterogeneous materials of engineering interest. Here, we divide heterogeneous solids into porous and non-porous media, with 0\,{$<$}\,void volume fraction\,{$<$}\,1 and void volume fraction\,=\,0, respectively. Further subdivisions are realized based on various morphological features. The corresponding generation methods are classified into three categories: (i) experimental methods targeting reconstruction through experimental characterization of the microstructure, (ii) physics based methods targeting simulation of the physical process(es) responsible for the microstructure formation and evolution, and (iii) geometrical methods concentrating solely on mimicking the morphology (ignoring the physical basis of the microstructure formation process). These comprise of various mathematical tools such as digital image correlation, tessellation, random field generation, and differential equation solvers. For completeness, relevant up-to-date software tools, used at various stages of RVE generation -- either commercial or open-source -- are summarized. Considered methods are reviewed based on their efficiency and predictive performance with respect to geometrical and topological properties of the microstructures.},
-  keywords = {Microstructure Generation,Review},
+  keywords = {agglomerate,aggregate,closed cell,composite,fiber reinforced composite,inclusion,lamellar,metal,metamaterial,open cell,polycrystal,porous,random,representative volume element,review,rve,surrogate modeling},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/LU26PQYW/Bargmann et al. - 2018 - Generation of 3D representative volume elements for heterogeneous materials A review.pdf}
 }
 
@@ -82,6 +82,22 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/CTZKC6GF/Gao et al. - 2021 - Ultra-efficient reconstruction of 3D microstructure and distribution of properties of random heterog.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/75J69UE2/S1359645420309629.html}
 }
 
+@article{henkesThreedimensionalMicrostructureGeneration2022,
+  title = {Three-Dimensional Microstructure Generation Using Generative Adversarial Neural Networks in the Context of Continuum Micromechanics},
+  author = {Henkes, Alexander and Wessels, Henning},
+  year = {2022},
+  month = oct,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {400},
+  pages = {115497},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2022.115497},
+  urldate = {2025-03-10},
+  abstract = {Multiscale simulations are demanding in terms of computational resources. In the context of continuum micromechanics, the multiscale problem arises from the need of inferring macroscopic material parameters from the microscale. If the underlying microstructure is explicitly given by means of {$\mu$}CT-scans, convolutional neural networks can be used to learn the microstructure--property mapping, which is usually obtained from computational homogenization. The CNN approach provides a significant speedup, especially in the context of heterogeneous or functionally graded materials. Another application is uncertainty quantification, where many expansive evaluations are required. However, one bottleneck of this approach is the large number of training microstructures needed. This work closes this gap by proposing a generative adversarial network tailored towards three-dimensional microstructure generation. The lightweight algorithm is able to learn the underlying properties of the material from a single {$\mu$}CT-scan without the need of explicit descriptors. During prediction time, the network can produce unique three-dimensional microstructures with the same properties of the original data in a fraction of seconds and at consistently high quality.},
+  keywords = {Artificial neural networks,Full-field homogenization,Generative adversarial networks,Microstructure generation},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/WXM9M2LV/Henkes et Wessels - 2022 - Three-dimensional microstructure generation using generative adversarial neural networks in the cont.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/BV937S2Z/S0045782522005126.html}
+}
+
 @article{jiaoModelingHeterogeneousMaterials2008,
   title = {Modeling Heterogeneous Materials via Two-Point Correlation Functions. {{II}}. {{Algorithmic}} Details and Applications},
   author = {Jiao, Y. and Stillinger, F. H. and Torquato, S.},
@@ -129,6 +145,38 @@
   urldate = {2025-03-07},
   abstract = {The ability to efficiently generate microstructure instances corresponding to specified 2-point statistics is a crucial capability in rigorously studying random heterogeneous materials within the Integrated Computational Materials Engineering and Materials Informatics frameworks. However, the lack of computationally efficient, statistically expressive models for achieving this transformation is a recurring roadblock in many foundational Materials Informatics challenges. In this article, we present a theoretical and computational framework for generating stationary, periodic microstructural instances corresponding to specified stationary, periodic 2-point statistics by stochastically modeling the microstructure as an N-output Gaussian Random Field. First, we illustrate how 2-point statistics can be used to parameterize anisotropic Gaussian Random Fields. Second, we derive analytic relationships between the 2-point statistics and the spatially resolved sampled microstructures, within the approximation of a N-output Gaussian Random Field. Finally, we propose the algorithms necessary to efficiently sample these fields in O(SlnS) computational complexity and while incurring O(S) memory cost. We also discuss the current limitations of the proposed framework, and its usefulness to future Materials Informatics workflows.},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/A2HCDSK5/Robertson et Kalidindi - 2022 - Efficient generation of anisotropic N-field microstructures from 2-point statistics using multi-outp.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/VISHRXF3/S1359645422003093.html}
+}
+
+@article{robertsonLocalGlobalDecompositions2023,
+  title = {Local--{{Global Decompositions}} for {{Conditional Microstructure Generation}}},
+  author = {Robertson, Andreas E. and Kelly, Conlain and Buzzy, Michael and Kalidindi, Surya R.},
+  year = {2023},
+  month = jul,
+  journal = {Acta Materialia},
+  volume = {253},
+  pages = {118966},
+  issn = {1359-6454},
+  doi = {10.1016/j.actamat.2023.118966},
+  urldate = {2025-03-11},
+  abstract = {Conditional microstructure generation tools offer an important, inexpensive pathway to constructing statistically diverse datasets for Integrated Computational Materials Engineering and Materials Informatics efforts. To provide this utility in practice, an ideal generative framework must be able to efficiently, systematically, and robustly generate microstructures corresponding to selected spatial statistics (e.g., 1- and 2-point statistics) while also producing realistic local features (e.g., shapes and sizes of individual phase constituents). Because of the austerity of these requirements, generative frameworks often target either statistical conditioning or visual realism, but not both. In this paper, we propose to bridge these two approaches by approximating a microstructure's generating process (i.e., its stochastic microstructure function) using a two layer semi-directed probabilistic graphical model. The first layer -- a Gaussian Random Field (GRF) -- provides direct control of the 1- and 2-point statistics. The second layer -- a Score Based Generative Deep Learning model -- postprocesses GRF predictions to refine local features while preserving global patterning. To understand and evaluate our proposed framework, we apply it to generate statistically equivalent N-phase microstructures from experimental references, including a 2-Phase Nickel-based Super Alloy and a 3-phase {$\alpha-\beta$} Titanium alloy. Through these two case studies, we demonstrate that our framework successfully matches both lower-order (1- and 2-point statistics) and several salient higher-order statistics. Additionally, we briefly explore the capacity of these models to extrapolate outside of their training data by varying the input 2-point statistics. We discuss the value of this ability towards systematically generating diverse microstructure datasets.},
+  keywords = {2-Point statistics,Conditional microstructure generation,Data-efficient training,Efficient generation,Score based denoising diffusion},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/52TTAIC8/Robertson et al. - 2023 - Local–Global Decompositions for Conditional Microstructure Generation.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/5ZU7EESX/S1359645423002975.html}
+}
+
+@article{sahaPredictionLocalElastoplastic2024,
+  title = {Prediction of Local Elasto-Plastic Stress and Strain Fields in a Two-Phase Composite Microstructure Using a Deep Convolutional Neural Network},
+  author = {Saha, Indrashish and Gupta, Ashwini and {Graham-Brady}, Lori},
+  year = {2024},
+  month = mar,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {421},
+  pages = {116816},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2024.116816},
+  urldate = {2025-03-11},
+  abstract = {Design and analysis of inelastic materials requires prediction of physical responses that evolve under loading. Numerical simulation of such behavior using finite element (FE) approaches can call for significant time and computational effort. To address this challenge, this paper demonstrates a deep learning (DL) framework that is capable of predicting micro-scale elasto-plastic strains and stresses in a two-phase medium, at a much greater speed than traditional FE simulations. The proposed framework uses a deep convolutional neural network (CNN), specifically a U-Net architecture with 3D operations, to map the composite microstructure to the corresponding stress and strain fields under a predetermined load path. In particular, the model is applied to a two-phase fiber reinforced plastic (FRP) composite microstructure subjected to a given loading-unloading path, predicting the corresponding stress and strain fields at discrete intermediate load steps. A novel two-step training approach provides more accurate predictions of stress, by first training the model to predict strain fields and then using those strain fields as input to the model that predicts the stress fields. This efficient data-driven approach enables accurate prediction of physical fields in inelastic materials, based solely on microstructure images and loading information.},
+  keywords = {Composite material,Deep learning,Machine learning,Plasticity,Strain prediction,Stress prediction},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/UWQ54E8Y/Saha et al. - 2024 - Prediction of local elasto-plastic stress and strain fields in a two-phase composite microstructure.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/L9ZEP6AD/S0045782524000720.html}
 }
 
 @book{torquatoRandomHeterogeneousMaterials2002b,

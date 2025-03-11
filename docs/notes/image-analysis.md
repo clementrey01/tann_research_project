@@ -52,6 +52,7 @@ Descriptors which are averaged on the entire sample. For inhomogeneous samples t
   - n-point correlation function S<sub>n</sub> : Work great for ergotic materials, but computationally expensive for inhomogeneous materials [@torquatoRandomHeterogeneousMaterials2002b, 283]. S<sub>1</sub> is the density function, S<sub>2</sub> gives information on the connectivity, spatial distribution and spatial correlation (periodicity) of inclusions, etc. 
 - Lineal path function : give information on how connected a phase is, on how big one pore is. Can be extended to anisotropic media, however computationally expensive. **Doesn't exist in three dimensions** (at least according to [@torquatoRandomHeterogeneousMaterials2002b]) + doesn't give information on the shape of the pore (how tortuous is it)
 - Surface correlation function : Helps understand the distribution of surfaces, can be used in 2-phase systems. Problem : mathematically complex and very sensitive to imaging
+- **The package porespy or scikit-learn to visualize and analyse images with pores, like with statistical correlation**
 
 ### Local descriptors
 

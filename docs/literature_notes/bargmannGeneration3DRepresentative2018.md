@@ -5,9 +5,7 @@ Journal: "Progress in Materials Science"
 Authors: " Bargmann Swantje , Klusemann Benjamin , Markmann Jürgen , Schnabel Jan Eike , Schneider Konrad , Soyarslan Celal , Wilmers Jana ,"
 ---
 > [!Cite]
-> 1.
-
-Bargmann, S. _et al._ Generation of 3D representative volume elements for heterogeneous materials: A review. _Progress in Materials Science_ **96**, 322–384 (2018).
+> 1. Bargmann, S. _et al._ Generation of 3D representative volume elements for heterogeneous materials: A review. _Progress in Materials Science_ **96**, 322–384 (2018).
 
 >[!Synth]
 >**Contribution**:: Review of microstructure generation methods as of 2018
@@ -35,8 +33,23 @@ Bargmann, S. _et al._ Generation of 3D representative volume elements for hetero
 
 ### Tags
 
-#Microstructure_Generation 
-#Review
+#agglomerate 
+#aggregate 
+#closed_cell 
+#composite 
+#fiber_reinforced_composite 
+#inclusion 
+#lamellar 
+#metal 
+#metamaterial 
+#open_cell 
+#polycrystal 
+#porous 
+#random 
+#representative_volume_element 
+#review 
+#rve 
+#surrogate_modeling
 > [!LINK] 
 >
 >  [Texte intégral](file:///home/clement/snap/zotero-snap/common/Zotero/storage/LU26PQYW/Bargmann%20et%20al.%20-%202018%20-%20Generation%20of%203D%20representative%20volume%20elements%20for%20heterogeneous%20materials%20A%20review.pdf).
@@ -55,4 +68,4 @@ Bargmann, S. _et al._ Generation of 3D representative volume elements for hetero
 
 %% end annotations %%
 
-%% Import Date: 2025-03-08T22:28:55.286+01:00 %%
+%% Import Date: 2025-03-09T19:23:50.272+01:00 %%

@@ -35,6 +35,6 @@
 	- [ ] Thèse Charles Paillet
 	- [ ] Décomposition POD / PGD (David Néron/Pierre Ladevèze et Charles Paillet)
 	- [ ] Modèles d'IA utilisés : TANN, DNN, etc etc
-- [ ] Apprendre RSA (packing algorithm) et générer des microstructures avec porosités circulaires
+- [x] Apprendre RSA (packing algorithm) et générer des microstructures avec porosités circulaires
 - [ ] Demander Philip code AMITEX pour FFT
 
