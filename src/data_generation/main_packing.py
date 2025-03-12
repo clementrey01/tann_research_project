@@ -49,14 +49,12 @@ def create_3d_monodisperse_example(params):
     packer_3d = SpherePacking(domain_size=params['domain_size'], is_3d=True)
     packer_3d.generate_monodisperse(radius=params['radius'], target_porosity=params['target_porosity'])
     packer_3d.visualize()
-    # packer_3d.export_to_gmsh(params['filename'])
 
 def create_3d_polydisperse_example(params):
     print("\n=== 3D Polydisperse Example ===")
     packer_3d_poly = SpherePacking(domain_size=params['domain_size'], is_3d=True)
     packer_3d_poly.generate_polydisperse(params['size_dist'], target_porosity=params['target_porosity'])
     packer_3d_poly.visualize()
-    # packer_3d_poly.export_to_gmsh(params['filename'])
 
 def plot_pore_size_distribution(packer):
     pore_sizes = packer.calculate_pore_size_distribution(num_samples=5000)
@@ -79,12 +77,10 @@ def create_2d_polydisperse_example(params):
     packer_2d_poly = SpherePacking(domain_size=params['domain_size'], is_3d=False)
     packer_2d_poly.generate_polydisperse(params['size_dist'], target_porosity=params['target_porosity'])
     packer_2d_poly.visualize()
-    # packer_2d_poly.export_to_gmsh(params['filename'])
 
 # Main
 # create_3d_monodisperse_example(params['3d_monodisperse'])
 # create_3d_polydisperse_example(params['3d_polydisperse'])
 # create_2d_monodisperse_example(params['2d_monodisperse'])
 create_2d_polydisperse_example(params['2d_polydisperse'])
-plot_pore_size_distribution()
 plt.show()

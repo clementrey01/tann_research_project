@@ -1,8 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import open3d as o3d
-import pygmsh
-import gmsh
 import meshio
 import random
 from scipy.stats import lognorm
@@ -235,103 +233,6 @@ class SpherePacking:
         print(f"Target porosity was {target_porosity:.4f}")
         
         return self.centers, self.radii
-
-    def export_to_gmsh(self, filename="sphere_packing", verbose=True):
-        """
-        Export the sphere packing to gmsh format
-        
-        Parameters:
-        -----------
-        filename : str
-            Output filename (without extension)
-        verbose : bool
-            Whether to print progress information
-        
-        Returns:
-        --------
-        output_file : str
-            Path to the output file
-        """
-        if self.centers is None or self.radii is None:
-            raise ValueError("No sphere packing has been generated yet.")
-        
-        if verbose:
-            print(f"Exporting {len(self.centers)} spheres to gmsh format...")
-        
-        # Create geometry using pygmsh
-        geom = pygmsh.occ.Geometry()
-        model = geom.__enter__()
-        # Create bounding box
-        if self.is_3d:
-            # Create a box for the domain
-            box = model.add_box(
-                [0, 0, 0],
-                self.domain_size
-            )
-            # Add spheres
-            spheres = []
-            domain = box
-            for i, (center, radius) in enumerate(zip(self.centers, self.radii)):
-                print(center)
-                print(radius)
-                if verbose and i % 100 == 0 and i > 0:
-                    print(f"Processing sphere {i}/{len(self.centers)}")
-                
-                sphere = model.add_ball(center, radius)
-                domain = model.boolean_difference(domain, sphere)
-                spheres.append(sphere)
-            
-            # Define the porous domain (box with spheres as holes)
-            # if spheres:
-            #     domain = model.boolean_difference(box, spheres)
-            # else:
-            #     domain = box
-
-            # Generate mesh
-            model.synchronize()
-            model.add_physical(domain)
-            geom.generate_mesh(dim=3)
-
-        else:
-            # For 2D, create a rectangle with circle holes
-            rectangle = model.add_rectangle(
-            [0, 0],  # x0, y0, z0 (lower left corner)
-            self.domain_size[:2]
-            )
-            
-            # Add circles
-            circles = []
-            for i, (center, radius) in enumerate(zip(self.centers, self.radii)):
-                print(center)
-                print(radius)
-                if verbose and i % 100 == 0 and i > 0:
-                    print(f"Processing circle {i}/{len(self.centers)}")
-                
-                # For 2D, add a small Z component
-                # center_3d = np.append(center, 0)
-                circle = model.add_disk(center, radius)
-                circles.append(circle)
-            
-            # Define the porous domain (rectangle with circles as holes)
-            if circles:
-                domain = model.boolean_difference(rectangle, circles)
-            else:
-                domain = rectangle
-            
-            # Generate mesh
-            model.synchronize()
-            model.add_physical(domain)
-            geom.generate_mesh(dim=2)
-        
-        # Write mesh to file
-        output_file = f"{filename}.msh"
-
-
-        gmsh.write(output_file)
-        model.__exit__()
-        if verbose:
-            print(f"Exported mesh to {output_file} using gmsh API")
-        return output_file
 
     def visualize(self, show_domain=True, figsize=(10, 8)):
         """
