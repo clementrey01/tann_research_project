@@ -8,7 +8,7 @@ Authors: " Robertson Andreas E. , Kelly Conlain , Buzzy Michael , Kalidindi Sury
 > 1. Robertson, A. E., Kelly, C., Buzzy, M. & Kalidindi, S. R. Local–Global Decompositions for Conditional Microstructure Generation. _Acta Materialia_ **253**, 118966 (2023).
 
 >[!Synth]
->**Contribution**:: Developed local-global decomposition : using GRF to have global features and a Scored-based Denoising Deep Generative Model to learn the smaller-scaled features
+>**Contribution**:: Fixes global correlation problems of NNs with scarce data by developing local-global decomposition : using GRF to have global features and a Scored-based Denoising Deep Generative Model to learn the smaller-scaled features
 >
 >**Related**:: 
 >
@@ -45,12 +45,21 @@ Authors: " Robertson Andreas E. , Kelly Conlain , Buzzy Michael , Kalidindi Sury
 >.
 > 
 # Notes
->.
 
+- Uses 2D images, with N phases
+- Can be directly conditioned using Bayes Rule
+- Decomposes the image in two correlation lengths (feature lengths) :
+	- Global spatial correlations (here 1- and 2-points correlation)
+	- Local spatial correlations (not defined)
+- The structure with global spatial correlations is generated with a classical GRF of one structure
+- Then a Score-based denoising model is trained on small patches of the structure to learn the local correlations
+- Allows to use only one image without losing global correlations by using GRF
+- Allows to learn local correlations without using very complex local parameters
+- Creates periodic systems, ideal for codes with periodic boundaries (FFT)
 
-# Annotations%% begin annotations %%
+# Remarks
 
+- The model has an influence on the 2-points statistics so disturbs the global correlation
+- Still lacks a bit of sharpness of details
+- Only 2D so far, and only considers statistical details
 
-%% end annotations %%
-
-%% Import Date: 2025-03-11T14:55:49.916+01:00 %%

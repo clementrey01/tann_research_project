@@ -48,6 +48,7 @@ Authors: " Gao Yi , Jiao Yang , Liu Yongming ,"
 - Assumes known marginal distribution, ie phase fractions of each component and a distribution of mechanical properties for each phase, + Gaussian autocorrelation function (from imaging)
 - The MRF is computed by a nonlinear translation of an underlying GRF, which itself matches the statistics of the target RF after a nonlinear mapping
 - Dimension reduction is performed with K-L framework
+- Due to the data construction, less FEA needed (? why)
 
 # Remarks
 
