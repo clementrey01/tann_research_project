@@ -17,3 +17,9 @@ venv/
 # IDE settings
 .vscode/
 .idea/
+
+# Libs folder
+libs/
+
+# Amitex folder
+amitex_fftp/

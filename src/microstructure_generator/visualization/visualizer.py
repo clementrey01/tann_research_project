@@ -1,0 +1,371 @@
+"""
+=============================================================================================================
+VISUALIZER
+=============================================================================================================
+Description:
+------------
+This module contains the class for visualizing the microstructure.
+"""
+
+
+
+# ------------------------------------------------------------------------------------------------------------
+# 1. IMPORT LIBRARIES
+# ------------------------------------------------------------------------------------------------------------
+
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+from matplotlib.colors import Normalize
+from matplotlib.patches import Circle
+from matplotlib.axes import Axes
+import logging
+
+
+
+# ------------------------------------------------------------------------------------------------------------
+# 2. VISUALIZER CLASS
+# ------------------------------------------------------------------------------------------------------------
+
+class Visualizer:
+    """
+    Class for visualizing microstructures.
+    """
+    
+    def __init__(self):
+        """Initialize visualizer"""
+        pass
+    
+
+
+    # ------------------------------------------------------------------------------------------------------------
+    # 2.1 PLOT SPHERE PACKING
+    # ------------------------------------------------------------------------------------------------------------
+
+    def plot_sphere_packing(self, data, figsize=(10, 8), show=False, filename=None, directory_path='.'):
+        """
+        Plot sphere packing visualization.
+        
+        Parameters:
+        -----------
+        data : dict
+            Dictionary containing centers, radii, domain_size, is_3d, porosity
+        figsize : tuple
+            Figure size (width, height). By default it is (10,8)
+        show : bool
+            Whether to show the plot. By default False
+        filename : str
+            Filename of the figure (if None, figure is not saved). By default None
+        directory_path : str
+            Directory where the figure is saved. By default, working directory
+        
+        Returns:
+        --------
+        fig : matplotlib figure
+            The figure object
+        """
+
+        centers = data['centers']
+        radii = data['radii']
+        domain_size = data['domain_size']
+        is_3d = data['is_3d']
+        porosity = data.get('porosity', None)
+        if filename is not None:
+            full_path = os.path.join(directory_path, filename)
+        else:
+            full_path = None
+        
+        # Choose which function to use
+        if is_3d:
+            return self._plot_sphere_packing_3d(centers, radii, domain_size, porosity, figsize, show, full_path)
+        else:
+            return self._plot_sphere_packing_2d(centers, radii, domain_size, porosity, figsize, show, full_path)
+    
+
+
+    # ------------------------------------------------------------------------------------------------------------
+    # 2.2 PLOT 3D SPHERE PACKING
+    # ------------------------------------------------------------------------------------------------------------
+    def _plot_sphere_packing_3d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, full_path=None):
+        """
+        Plot 3D sphere packing visualization.
+        
+        Parameters:
+        -----------
+        centers: list
+            List of all sphere centers
+        radii: list
+            List of all sphere radii
+        domain_size: list
+            List of all the dimensions
+        Porosity: float
+            Porosity of the structure. By default None
+        figsize : tuple
+            Figure size (width, height). By default (10,8)
+        show : bool
+            Whether to show the plot. By default False
+        save_path : str
+            Path to save the figure (if None, figure is not saved). By default None
+        
+        Returns:
+        --------
+        fig : matplotlib figure
+            The figure object
+        """
+
+        # Initialize the figure
+        fig = plt.figure(figsize=figsize)
+        ax = fig.add_subplot(111, projection='3d')
+        ax: Axes
+
+        colors = 'b'  # Color of the matrix
+
+        # Define a colormap of spheres based on radii
+        if len(radii) > 0:
+            min_radius = np.min(radii)
+            max_radius = np.max(radii)
+            radius_range = max_radius - min_radius
+            
+            cmap = mpl.colormaps['viridis'] # Standard colormap
+
+            # Normalize radius values for coloring
+            if radius_range > 0:
+                norm = Normalize(vmin=min_radius, vmax=max_radius)
+                colors = cmap(norm(radii))
+        
+        # Plot spheres (simplified as scatter points with size proportional to radius)
+        # Use radius*100 as the size parameter (s)
+        ax.scatter(centers[:, 0], centers[:, 1], centers[:, 2], 
+                  c=colors, s=radii*100, alpha=0.6) # type: ignore
+
+        # Set axis limits - convert lists to tuples
+        ax.set_xlim((0, domain_size[0]))
+        ax.set_ylim((0, domain_size[1]))
+        ax.set_zlim((0, domain_size[2])) # type: ignore
+        
+        # Add axis labels
+        ax.set_xlabel('X')
+        ax.set_ylabel('Y')
+        ax.set_zlabel('Z') # type: ignore
+        
+        # Add title with statistics
+        title = f"3D Sphere Packing with {len(centers)} spheres"
+        if porosity is not None:
+            title += f", Porosity of {100*(porosity):.4f}%"
+        ax.set_title(title)
+        
+        # Add colorbar for radius
+        if len(radii) > 0:
+            min_radius = np.min(radii) 
+            max_radius = np.max(radii)
+            radius_range = max_radius - min_radius
+            
+            if radius_range > 0:
+                cmap = mpl.colormaps['viridis']
+                norm = Normalize(vmin=min_radius, vmax=max_radius)
+                sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+                sm.set_array([])
+                cbar = plt.colorbar(sm, ax=ax, shrink=0.8, aspect=20, pad=0.1)
+                cbar.set_label('Radius')
+        
+        # Add grid
+        ax.grid(True)
+        
+        # Adjust tight layout
+        plt.tight_layout()
+        
+        # Save figure if specified
+        if full_path:
+            plt.savefig(full_path, dpi=300, bbox_inches='tight')
+            logging.info(f"Figure saved to {full_path}")
+        
+        # Show figure if specified
+        if show:
+            plt.show()
+        
+        return fig
+
+
+
+    # ------------------------------------------------------------------------------------------------------------
+    # 2.3 PLOT 2D SPHERE PACKING
+    # ------------------------------------------------------------------------------------------------------------
+    def _plot_sphere_packing_2d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, full_path=None):
+        """
+        Plot 2D sphere packing visualization.
+        
+        Parameters:
+        -----------
+        centers: list
+            List of all sphere centers
+        radii: list
+            List of all sphere radii
+        domain_size: list
+            List of all the dimensions
+        Porosity: float
+            Porosity of the structure. By default None
+        figsize : tuple
+            Figure size (width, height). By default (10,8)
+        show : bool
+            Whether to show the plot. By default False
+        save_path : str
+            Path to save the figure (if None, figure is not saved). By default None
+        
+        Returns:
+        --------
+        fig : matplotlib figure
+            The figure object
+        """
+
+        # Initialize
+        fig, ax = plt.subplots(figsize=figsize)
+        
+        # Define default values
+        min_radius = 0
+        max_radius = 1
+        radius_range = 1
+        cmap = mpl.colormaps['viridis']
+        
+        # Define a colormap based on radii
+        if len(radii) > 0:
+            min_radius = np.min(radii)
+            max_radius = np.max(radii)
+            radius_range = max_radius - min_radius
+            
+            # Plot each circle
+            for i, (center, radius) in enumerate(zip(centers, radii)):
+                # Normalize radius for coloring
+                if radius_range > 0:
+                    color = cmap(Normalize(vmin=min_radius, vmax=max_radius)(radius))
+                else:
+                    color = cmap(0)
+                
+                circle = Circle((center[0], center[1]), radius, alpha=0.6, color=color)
+                ax.add_patch(circle)
+        
+        # Set axis limits
+        ax.set_xlim((0, domain_size[0]))
+        ax.set_ylim((0, domain_size[1]))
+        
+        # Set aspect ratio
+        ax.set_aspect('equal')
+        
+        # Add axis labels
+        ax.set_xlabel('X')
+        ax.set_ylabel('Y')
+        
+        # Add title with statistics
+        title = f"2D Circle Packing with {len(centers)} circles"
+        if porosity is not None:
+            title += f", Porosity of {100*porosity:.4f}%"
+        ax.set_title(title)
+        
+        # Add colorbar for radius
+        if len(radii) > 0 and radius_range > 0:
+            norm = Normalize(vmin=min_radius, vmax=max_radius)
+            sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+            sm.set_array([])
+            cbar = plt.colorbar(sm, ax=ax, shrink=0.8, aspect=20, pad=0.05)
+            cbar.set_label('Radius')
+        
+        # Add grid
+        ax.grid(True)
+        
+        # Adjust tight layout
+        plt.tight_layout()
+        
+        # Save figure if specified
+        if full_path:
+            plt.savefig(full_path, dpi=300, bbox_inches='tight')
+            logging.info(f"Figure saved to {full_path}")
+        
+        # Show figure if specified
+        if show:
+            plt.show()
+        
+        return fig
+
+
+
+    # ------------------------------------------------------------------------------------------------------------
+    # 2.4 PLOT SPHERE SIZE DISTRIBUTION
+    # ------------------------------------------------------------------------------------------------------------    
+    def plot_size_distribution(self, radii, bins=20, figsize=(10, 6), show=False, filename=None, directory_path='.'):
+        """
+        Plot size distribution histogram.
+        
+        Parameters:
+        -----------
+        radii : numpy.ndarray
+            Array of sphere radii
+        bins : int
+            Number of histogram bins
+        figsize : tuple
+            Figure size (width, height)
+        show : bool
+            Whether to show the plot
+        filename : str
+            Filename of the figure (if None, figure is not saved)
+        directory_path: str
+            Folder where the figure is saved
+        
+        Returns:
+        --------
+        fig : matplotlib figure
+            The figure object
+        """
+
+        # Make filename path
+        if filename is not None:
+            full_path = os.path.join(directory_path, filename)
+        else:
+            full_path = None
+        
+        # Initialize figure
+        fig, ax = plt.subplots(figsize=figsize)
+        
+        # Plot histogram
+        _, bins, _ = ax.hist(radii, bins=bins, density=True, alpha=0.7, color='skyblue')
+        
+        # Add statistics
+        mean_radius = np.mean(radii)
+        median_radius = np.median(radii)
+        std_radius = np.std(radii)
+        
+        # Add vertical lines for mean radius and median radius
+        ax.axvline(mean_radius, color='red', linestyle='dashed', linewidth=2, label=f'Mean: {mean_radius:.4f}')
+        ax.axvline(median_radius, color='green', linestyle='dashed', linewidth=2, label=f'Median: {median_radius:.4f}')
+        
+        # Add text box with statistics
+        stats_text = f"Mean: {mean_radius:.4f}\nMedian: {median_radius:.4f}\nStd Dev: {std_radius:.4f}"
+        props = dict(boxstyle='round', facecolor='wheat', alpha=0.5)
+        ax.text(0.05, 0.95, stats_text, transform=ax.transAxes, fontsize=10,
+                verticalalignment='top', bbox=props)
+        
+        # Set axis labels
+        ax.set_xlabel('Radius')
+        ax.set_ylabel('Probability Density')
+        
+        # Add title
+        ax.set_title(f'Porosities Size Distribution Histogram (n={len(radii)})')
+        
+        # Add legend
+        ax.legend()
+        
+        # Add grid
+        ax.grid(True, alpha=0.3)
+        
+        # Adjust tight layout
+        plt.tight_layout()
+        
+        # Save figure if specified
+        if full_path:
+            plt.savefig(full_path, dpi=300, bbox_inches='tight')
+            logging.info(f"Figure saved to {full_path}")
+        
+        # Show figure if specified
+        if show:
+            plt.show()
+        
+        return fig

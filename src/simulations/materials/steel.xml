@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<material_list>
+  <material id="1" type="isotropic_linear_elastic">
+    <young_modulus>210000</young_modulus>
+    <poisson_ratio>0.3</poisson_ratio>
+  </material>
+</material_list>

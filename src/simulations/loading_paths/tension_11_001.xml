@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<loading strain_control="true">
+  <strain_macro>
+    <eps_11>0.001</eps_11>
+    <eps_22>0.0</eps_22>
+    <eps_33>0.0</eps_33>
+    <eps_12>0.0</eps_12>
+    <eps_13>0.0</eps_13>
+    <eps_23>0.0</eps_23>
+  </strain_macro>
+  <output_manager>
+    <effective_fields>true</effective_fields>
+    <effective_fields_voxels>true</effective_fields_voxels>
+    <effective_fields_voxels_frequency>1</effective_fields_voxels_frequency>
+  </output_manager>
+</loading>

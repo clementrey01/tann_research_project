@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<algorithm>
+  <max_iterations>100</max_iterations>
+  <convergence_criterion>1e-6</convergence_criterion>
+  <acceleration>1.0</acceleration>
+  <convergence_method>accelerated_fixed_point</convergence_method>
+</algorithm>

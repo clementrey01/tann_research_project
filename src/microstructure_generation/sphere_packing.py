@@ -4,15 +4,19 @@ import open3d as o3d
 import meshio
 import random
 from scipy.stats import lognorm
+import logging
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class SpherePacking:
     def __init__(self, domain_size=[1.0, 1.0, 1.0], is_3d=True):
         """
+        Requires `meshio` for exporting VTK files.
         Initialize sphere packing generator
         
         Parameters:
         -----------
-        domain_size : tuple
+        domain_size : list or tuple
             Size of the domain in each dimension (x, y, z) or (x, y) for 2D
         is_3d : bool
             True for 3D sphere packing, False for 2D disk packing
@@ -94,7 +98,7 @@ class SpherePacking:
         total_sphere_volume = len(centers) * sphere_volume
         self.porosity = total_sphere_volume / domain_volume
 
-        print(f"Generated {len(centers)} spheres with porosity {self.porosity:.4f}")
+        logging.info(f"Generated {len(centers)} spheres with porosity {self.porosity:.4f}")
         return self.centers, self.radii
     
     def generate_polydisperse(self, size_distribution, target_porosity=0.4, max_attempts=1000):
@@ -229,14 +233,14 @@ class SpherePacking:
         
         self.porosity = (total_sphere_volume / domain_volume)
         
-        print(f"Generated {len(centers)} spheres with porosity {self.porosity:.4f}")
-        print(f"Target porosity was {target_porosity:.4f}")
+        logging.info(f"Generated {len(centers)} spheres with porosity {self.porosity:.4f}")
+        logging.info(f"Target porosity was {target_porosity:.4f}")
         
         return self.centers, self.radii
 
     def visualize(self, show_domain=True, figsize=(10, 8)):
         """
-        Visualize the sphere packing
+        Visualize the sphere packing (requires matplotlib)
         
         Parameters:
         -----------
@@ -312,107 +316,130 @@ class SpherePacking:
         plt.tight_layout()
         return fig
     
-    def export_to_vtu(self, filename="sphere_packing"):
+    def create_voxel_grid(self, resolution = [100, 100, 100]):
         """
-        Export the sphere packing to VTU format (for ParaView)
+        Create a regular grid of points within the domain
+        
+        Parameters:
+        -----------
+        resolution : list
+            Number of points in each dimension
+        
+        Returns:
+        --------
+        grid : numpy.ndarray
+            Array of grid points
+        """
+        if self.is_3d:
+            x = np.linspace(0, self.domain_size[0], resolution[0])
+            y = np.linspace(0, self.domain_size[1], resolution[1])
+            z = np.linspace(0, self.domain_size[2], resolution[2])
+            grid = np.array(np.meshgrid(x, y, z)).T.reshape(-1, 3)
+        else:
+            x = np.linspace(0, self.domain_size[0], resolution[0])
+            y = np.linspace(0, self.domain_size[1], resolution[1])
+            grid = np.array(np.meshgrid(x, y)).T.reshape(-1, 2)
+
+        return grid
+
+    def assign_material_and_zone(self, grid):
+        """
+        Associe chaque point de la grille à un matériau et une zone.
+        - Matériau : 0 = matrice (fond), 1 = sphères/cercle (porosités)
+        - Zone : 0 = matrice, >0 = ID de la sphère/cercle
+        """
+        material_data = np.zeros(len(grid), dtype=int)  # Matrice = 0
+        zone_data = np.zeros(len(grid), dtype=int)  # Matrice = 0
+
+        for i, center in enumerate(self.centers):
+            distances = np.linalg.norm(grid - center, axis=1)
+            inside = distances < self.radii[i]
+            material_data[inside] = 1  # 1 = porosité
+            zone_data[inside] = i + 1  # ID unique pour chaque sphère/cercle
+
+        return material_data, zone_data
+
+    def export_vtk_structured(self, filename, grid, data, name, resolution):
+        """
+        Exports a structured grid with scalar data to VTK format.
         
         Parameters:
         -----------
         filename : str
-            Output filename (without extension)
-        
-        Returns:
-        --------
-        output_file : str
-            Path to the output file
+            The output VTK filename.
+        grid : numpy.ndarray
+            The structured grid points (Nx3 for 3D, Nx2 for 2D).
+        data : numpy.ndarray
+            The scalar field values associated with each point.
+        name : str
+            The name of the scalar field.
+        resolution : list
+            The resolution of the grid in each direction.
         """
-        if self.centers is None or self.radii is None:
-            raise ValueError("No sphere packing has been generated yet.")
-        
-        # Create points and cells
-        points = []
-        cells = []
-        
-        # For each sphere, create a mesh
-        for i, (center, radius) in enumerate(zip(self.centers, self.radii)):
-            # Create a mesh representation of the sphere
-            mesh = o3d.geometry.TriangleMesh.create_sphere(radius=radius)
-            mesh.translate(center)
-            
-            # Get vertices and triangles from the mesh
-            vertices = np.asarray(mesh.vertices)
-            triangles = np.asarray(mesh.triangles)
-            
-            # Offset the triangle indices
-            offset = len(points)
-            triangles_offset = triangles + offset
-            
-            # Add vertices and triangles to our lists
-            points.extend(vertices)
-            cells.extend(triangles_offset)
-        
-        points = np.array(points)
-        cells = np.array(cells)
-        
-        # Create a cells dictionary for meshio
-        cells_dict = [("triangle", cells)]
-        
-        # Create a meshio mesh object
-        mesh = meshio.Mesh(
-            points=points,
-            cells=cells_dict
-        )
-        
-        # Write the mesh to a VTU file
-        output_file = f"{filename}.vtu"
-        mesh.write(output_file)
-        
-        print(f"Exported sphere packing to {output_file}")
-        return output_file
+        if not isinstance(filename, str):
+            raise TypeError(f"Expected filename to be a string, got {type(filename)} instead")
 
-    def calculate_pore_size_distribution(self, num_samples=1000):
-        """
-        Calculate the pore size distribution using ray casting
+        if len(resolution) == 3:
+            nx, ny, nz = resolution
+        else:
+            nx, ny, nz = resolution[0], resolution[1], 1
         
-        Parameters:
-        -----------
-        num_samples : int
-            Number of random points to sample in the domain
+        with open(filename, 'w') as f:
+            f.write("# vtk DataFile Version 3.0\n")
+            f.write("VTK structured grid\n")
+            f.write("ASCII\n")
+            f.write("DATASET STRUCTURED_POINTS\n")
+            f.write(f"DIMENSIONS {nx} {ny} {nz}\n")
+            
+            # Assume uniform spacing
+            x_spacing = np.ptp(grid[:, 0]) / (nx - 1) if nx > 1 else 1
+            y_spacing = np.ptp(grid[:, 1]) / (ny - 1) if ny > 1 else 1
+            z_spacing = np.ptp(grid[:, 2]) / (nz - 1) if nz > 1 else 1
+            f.write(f"ORIGIN {grid[:, 0].min()} {grid[:, 1].min()} {grid[:, 2].min() if len(grid[0]) == 3 else 0}\n")
+            f.write(f"SPACING {x_spacing} {y_spacing} {z_spacing}\n")
+            
+            # Write scalar field
+            f.write(f"POINT_DATA {nx * ny * nz}\n")
+            f.write(f"SCALARS {name} int 1\n")
+            f.write("LOOKUP_TABLE default\n")
+            
+            for value in data:
+                f.write(f"{value}\n")
+
+        print(f"Exported {filename} successfully.")
+
+
+    def generate_material_and_zone_vtk(self, resolution, filename_):
+        """
+        Génère les fichiers materialID.vtk et zoneID.vtk
+        """
+        if not isinstance(filename_, str):
+            raise TypeError(f"Expected filename to be a string, got {type(filename_)} instead")
+
+        grid = self.create_voxel_grid(resolution)
+        material_data, zone_data = self.assign_material_and_zone(grid)
+        material_filename = filename_ + "materialID.vtk"
+        zone_filename = filename_ + "zoneID.vtk"
+        self.export_vtk_structured(material_filename, grid, material_data, "materialID", resolution)
+        self.export_vtk_structured(zone_filename, grid, zone_data, "zoneID", resolution)
+
+    def calculate_radius_distribution(self):
+        """
+        Calculate the radius distribution of the spheres
         
         Returns:
         --------
-        pore_sizes : numpy.ndarray
-            Array of pore sizes (distances to nearest sphere)
+        radius_distribution : numpy.ndarray
+            Array of sphere radii
         """
-        if self.centers is None or self.radii is None:
+        if self.radii is None:
             raise ValueError("No sphere packing has been generated yet.")
         
-        # Generate random points in the domain
-        if self.is_3d:
-            points = np.random.rand(num_samples, 3)
-            points[:, 0] *= self.domain_size[0]
-            points[:, 1] *= self.domain_size[1]
-            points[:, 2] *= self.domain_size[2]
-        else:
-            points = np.random.rand(num_samples, 2)
-            points[:, 0] *= self.domain_size[0]
-            points[:, 1] *= self.domain_size[1]
-        
-        # Calculate distance to nearest sphere for each point
-        pore_sizes = np.zeros(num_samples)
-        
-        for i, point in enumerate(points):
-            distances = np.zeros(len(self.centers))
-            
-            for j, center in enumerate(self.centers):
-                # Calculate Euclidean distance from point to sphere center
-                dist = np.linalg.norm(point - center)
-                
-                # Adjust for sphere radius
-                distances[j] = dist - self.radii[j]
-            
-            # Minimum distance is the pore size at this point
-            # (negative values indicate the point is inside a sphere - set to 0)
-            pore_sizes[i] = max(0, np.min(distances))
-        
-        return pore_sizes
+        # Plot radius distribution
+        plt.figure(figsize=(8, 6))
+        plt.hist(self.radii, bins=30, edgecolor='black', alpha=0.7)
+        plt.xlabel('Radius')
+        plt.ylabel('Frequency')
+        plt.title('Radius Distribution')
+        plt.grid(alpha=0.3)
+        plt.show()

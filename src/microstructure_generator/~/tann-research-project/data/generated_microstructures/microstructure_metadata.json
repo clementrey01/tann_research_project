@@ -1,0 +1,17 @@
+{
+    "structure_type": "sphere_packing",
+    "packing_mode": "monodisperse",
+    "domain_size": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "resolution": [
+        100,
+        100,
+        100
+    ],
+    "is_3d": true,
+    "porosity": 0.2555162024919699,
+    "num_spheres": 61
+}
