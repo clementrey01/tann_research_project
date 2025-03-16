@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 
 """
 ========================================================================================================================
@@ -61,6 +60,7 @@ class StructureParams:
     # ----------------------------------------------------------------------------------------------------------------------
     # 2.1 CONVERT PARAMETERS TO DICTIONARY
     # ----------------------------------------------------------------------------------------------------------------------
+
     def to_dict(self):
         """Convert parameters to dictionary"""
         return {
@@ -164,13 +164,20 @@ class StructureParams:
                         return False, "Minimum radius must be positive"
                     if self.size_distribution['max_radius'] <= self.size_distribution['min_radius']:
                         return False, "Maximum radius must be greater than minimum radius"
+
+
+                elif self.size_distribution['type'] == 'normal':
+                    if self.size_distribution['mean'] <= 0:
+                        return False, "Mean radius must be positive"
+                    if self.size_distribution['sigma'] <= 0:
+                        return False, "Sigma must be positive"
                 
                 elif self.size_distribution['type'] == 'custom':
                     if 'radii' not in self.size_distribution or not self.size_distribution['radii']:
                         return False, "Custom distribution must specify radii"
                     if any(r <= 0 for r in self.size_distribution['radii']):
                         return False, "All radii must be positive"
-                
+        
                 else:
                     return False, f"Unknown size distribution type: {self.size_distribution['type']}"
         
@@ -180,7 +187,11 @@ class StructureParams:
         return True, "Parameters are valid"
 
 
-# Example usage
+
+# ----------------------------------------------------------------------------------------------------------------------
+# 3. EXAMPLE USAGE
+# ----------------------------------------------------------------------------------------------------------------------
+
 if __name__ == "__main__":
     # Create default parameters
     params = StructureParams()

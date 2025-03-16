@@ -78,7 +78,7 @@ class SpherePacking(BaseStructure):
             
             # Get parameters
             radius = kwargs.get('radius')
-            target_porosity = kwargs.get('porosity', 0.4)
+            target_porosity = kwargs.get('target_porosity', 0.4)
             max_attempts = kwargs.get('max_attempts', 10000)
 
             self.generate_monodisperse(radius, target_porosity, max_attempts)
@@ -90,7 +90,7 @@ class SpherePacking(BaseStructure):
             
             # Get parameters
             size_distribution = kwargs.get('size_distribution')
-            target_porosity = kwargs.get('porosity', 0.4)
+            target_porosity = kwargs.get('target_porosity', 0.4)
             max_attempts = kwargs.get('max_attempts', 1000)
 
             self.generate_polydisperse(size_distribution, target_porosity, max_attempts)
@@ -165,7 +165,7 @@ class SpherePacking(BaseStructure):
                 neighbor_key = tuple(np.array(grid_key) + offset[:dim])
                 if neighbor_key in voxel_grid:
                     for neighbor in voxel_grid[neighbor_key]:
-                        if np.linalg.norm(new_center - neighbor) < 2 * radius - 1e-6:
+                        if np.linalg.norm(new_center - neighbor) < 2 * radius + 1e-3:
                             overlap = True
                             break
                 if overlap:
@@ -198,7 +198,7 @@ class SpherePacking(BaseStructure):
     # 2.3. GENERATE POLYDISPERSE SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------------
 
-    def generate_polydisperse(self, size_distribution, target_porosity=0.4, max_attempts=1000):
+    def generate_polydisperse(self, size_distribution, target_porosity, max_attempts=1000):
         """
         Generate a polydisperse sphere packing. By default, the target porosity is 0.4
         and the maximum number of attempts per sphere is 1000.
@@ -304,8 +304,8 @@ class SpherePacking(BaseStructure):
         else:
             raise ValueError(f"Unknown distribution type: {dist_type}. Use 'lognormal', 'normal', 'uniform', or 'custom'.")
         
-        # Sort radii in descending order for easier fitting
-        candidate_radii = np.sort(candidate_radii)[::-1]
+        # Shuffle radii for more diversity
+        np.random.shuffle(candidate_radii)
 
         for radius in candidate_radii:
             # Calculate volume of the sphere
@@ -332,7 +332,7 @@ class SpherePacking(BaseStructure):
 
                 for i, center in enumerate(centers):
                     dist = np.linalg.norm(new_center - center)
-                    if dist < radii[i] + radius:
+                    if dist < radii[i] + radius + 1e-3 :
                         overlap = True
                         break
                 

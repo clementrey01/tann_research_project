@@ -43,7 +43,7 @@ class Visualizer:
     # 2.1 PLOT SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------
 
-    def plot_sphere_packing(self, data, figsize=(10, 8), show=False, filename=None, directory_path='.'):
+    def plot_sphere_packing(self, data, figsize=(10, 8), show=False, directory='.', filename=None):
         """
         Plot sphere packing visualization.
         
@@ -55,10 +55,10 @@ class Visualizer:
             Figure size (width, height). By default it is (10,8)
         show : bool
             Whether to show the plot. By default False
+        directory: str
+            Output sirectory
         filename : str
             Filename of the figure (if None, figure is not saved). By default None
-        directory_path : str
-            Directory where the figure is saved. By default, working directory
         
         Returns:
         --------
@@ -71,23 +71,25 @@ class Visualizer:
         domain_size = data['domain_size']
         is_3d = data['is_3d']
         porosity = data.get('porosity', None)
+
+        # Make filename path
         if filename is not None:
-            full_path = os.path.join(directory_path, filename)
+            viz_filename = os.path.join(directory, filename + '_sphere_packing.png')
         else:
-            full_path = None
+            viz_filename = None
         
         # Choose which function to use
         if is_3d:
-            return self._plot_sphere_packing_3d(centers, radii, domain_size, porosity, figsize, show, full_path)
+            return self._plot_sphere_packing_3d(centers, radii, domain_size, porosity, figsize, show, viz_filename)
         else:
-            return self._plot_sphere_packing_2d(centers, radii, domain_size, porosity, figsize, show, full_path)
+            return self._plot_sphere_packing_2d(centers, radii, domain_size, porosity, figsize, show, viz_filename)
     
 
 
     # ------------------------------------------------------------------------------------------------------------
     # 2.2 PLOT 3D SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------
-    def _plot_sphere_packing_3d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, full_path=None):
+    def _plot_sphere_packing_3d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, viz_filename=None):
         """
         Plot 3D sphere packing visualization.
         
@@ -119,25 +121,30 @@ class Visualizer:
         ax = fig.add_subplot(111, projection='3d')
         ax: Axes
 
-        colors = 'b'  # Color of the matrix
-
         # Define a colormap of spheres based on radii
+        radius_range = 0
+        cmap = mpl.colormaps['viridis'] # Standard colormap
+        norm = None
         if len(radii) > 0:
             min_radius = np.min(radii)
             max_radius = np.max(radii)
             radius_range = max_radius - min_radius
-            
-            cmap = mpl.colormaps['viridis'] # Standard colormap
 
             # Normalize radius values for coloring
             if radius_range > 0:
                 norm = Normalize(vmin=min_radius, vmax=max_radius)
-                colors = cmap(norm(radii))
         
-        # Plot spheres (simplified as scatter points with size proportional to radius)
-        # Use radius*100 as the size parameter (s)
-        ax.scatter(centers[:, 0], centers[:, 1], centers[:, 2], 
-                  c=colors, s=radii*100, alpha=0.6) # type: ignore
+        # Plot spheres as wireframes
+        for center, radius in zip(centers, radii):
+            u, v = np.mgrid[0:2*np.pi:30j, 0:np.pi:20j]
+            x = center[0] + radius * np.cos(u) * np.sin(v)
+            y = center[1] + radius * np.sin(u) * np.sin(v)
+            z = center[2] + radius * np.cos(v)
+
+            # Determine color based on radius
+            color = cmap(norm(radius)) if (radius_range > 0 and norm is not None) else 'b'
+
+            ax.plot_wireframe(x, y, z, color=color, alpha=0.3) # type: ignore
 
         # Set axis limits - convert lists to tuples
         ax.set_xlim((0, domain_size[0]))
@@ -176,9 +183,9 @@ class Visualizer:
         plt.tight_layout()
         
         # Save figure if specified
-        if full_path:
-            plt.savefig(full_path, dpi=300, bbox_inches='tight')
-            logging.info(f"Figure saved to {full_path}")
+        if viz_filename:
+            plt.savefig(viz_filename, dpi=300, bbox_inches='tight')
+            logging.info(f"Figure saved to {viz_filename}")
         
         # Show figure if specified
         if show:
@@ -191,7 +198,7 @@ class Visualizer:
     # ------------------------------------------------------------------------------------------------------------
     # 2.3 PLOT 2D SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------
-    def _plot_sphere_packing_2d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, full_path=None):
+    def _plot_sphere_packing_2d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, viz_filename=None):
         """
         Plot 2D sphere packing visualization.
         
@@ -276,9 +283,9 @@ class Visualizer:
         plt.tight_layout()
         
         # Save figure if specified
-        if full_path:
-            plt.savefig(full_path, dpi=300, bbox_inches='tight')
-            logging.info(f"Figure saved to {full_path}")
+        if viz_filename:
+            plt.savefig(viz_filename, dpi=300, bbox_inches='tight')
+            logging.info(f"Sphere packing visualization saved to {viz_filename}")
         
         # Show figure if specified
         if show:
@@ -291,7 +298,7 @@ class Visualizer:
     # ------------------------------------------------------------------------------------------------------------
     # 2.4 PLOT SPHERE SIZE DISTRIBUTION
     # ------------------------------------------------------------------------------------------------------------    
-    def plot_size_distribution(self, radii, bins=20, figsize=(10, 6), show=False, filename=None, directory_path='.'):
+    def plot_size_distribution(self, radii, bins=20, figsize=(10, 6), show=False, directory='.', filename=None):
         """
         Plot size distribution histogram.
         
@@ -305,10 +312,10 @@ class Visualizer:
             Figure size (width, height)
         show : bool
             Whether to show the plot
+        directory: str
+            Output directory
         filename : str
             Filename of the figure (if None, figure is not saved)
-        directory_path: str
-            Folder where the figure is saved
         
         Returns:
         --------
@@ -318,9 +325,9 @@ class Visualizer:
 
         # Make filename path
         if filename is not None:
-            full_path = os.path.join(directory_path, filename)
+            viz_filename = os.path.join(directory, filename + '_size_distribution.png')
         else:
-            full_path = None
+            viz_filename = None
         
         # Initialize figure
         fig, ax = plt.subplots(figsize=figsize)
@@ -360,9 +367,9 @@ class Visualizer:
         plt.tight_layout()
         
         # Save figure if specified
-        if full_path:
-            plt.savefig(full_path, dpi=300, bbox_inches='tight')
-            logging.info(f"Figure saved to {full_path}")
+        if filename is not None:
+            plt.savefig(viz_filename, dpi=300, bbox_inches='tight')
+            logging.info(f"Size distribution visualization saved to {viz_filename}")
         
         # Show figure if specified
         if show:

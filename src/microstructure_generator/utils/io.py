@@ -17,15 +17,60 @@ import os
 import json
 import numpy as np
 import logging
-from config import StructureParams
+from configuration.config import StructureParams
 
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 2. SAVE METADATA
+# 2. CREATE UNIQUE OUTPUT PATH
 # ----------------------------------------------------------------------------------------------------------------------
 
-def save_metadata(metadata, filename, directory_path='.'):
+def create_unique_output_path(directory_path, filename):
+    """
+    Create a unique output path if it doesn't already exist.
+
+    Parameters:
+    -----------
+    directory_path : str
+        Absolute path of the directory
+    filename : str
+        Name of the filename
+
+    Returns:
+    --------
+    output_path : str
+        Unique output path
+    """
+    # Expand the user's home directory in the directory_path
+    expanded_directory_path = os.path.expanduser(directory_path)
+
+    # Create the base output path
+    output_path = os.path.join(expanded_directory_path, filename)
+
+    # Check if the output path exists
+    if not os.path.exists(output_path):
+        # Create the directory if it does not exist
+        os.makedirs(output_path)
+        logging.info(f"Created output directory: {output_path}")
+        return output_path
+    else:
+        # If the directory exists, find a unique name
+        i = 1
+        while True:
+            unique_output_path = f"{output_path}_{i}"
+            if not os.path.exists(unique_output_path):
+                os.makedirs(unique_output_path)
+                logging.info(f"Created output directory: {unique_output_path}")
+                return unique_output_path
+            i += 1
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# 3. SAVE METADATA
+# ----------------------------------------------------------------------------------------------------------------------
+
+def save_metadata(metadata, filename, directory='.'):
     """
     Save metadata dictionary to JSON file.
     
@@ -35,26 +80,20 @@ def save_metadata(metadata, filename, directory_path='.'):
         Metadata dictionary
     filename: str
         Output filename
-    directory_path: str
-        Directory where the json is saved. By default, working directory
+    directory: str
+        Output directory
     
     Returns:
     --------
     None
     """
 
-    full_path = os.path.join(directory_path, filename)
-    metadata_filename = full_path + '_metadata.json'
+    metadata_filename = os.path.join(directory,  filename + '_metadata.json')
 
     # Convert numpy arrays to lists for JSON serialization
     for key, value in metadata.items():
         if isinstance(value, np.ndarray):
             metadata[key] = value.tolist()
-    
-    # Create output directory if it doesn't exist
-    output_dir = os.path.dirname(full_path)
-    if output_dir and not os.path.exists(output_dir):
-        os.makedirs(output_dir)
     
     # Save metadata to file
     with open(metadata_filename, 'w') as f:
@@ -65,7 +104,7 @@ def save_metadata(metadata, filename, directory_path='.'):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 3. LOAD METADATA
+# 4. LOAD METADATA
 # ----------------------------------------------------------------------------------------------------------------------
 
 def load_metadata(filename):
@@ -93,7 +132,7 @@ def load_metadata(filename):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 4. LOAD PARAMETERS FROM FILE
+# 5. LOAD PARAMETERS FROM FILE
 # ----------------------------------------------------------------------------------------------------------------------
 
 def load_params_from_file(filename, directory_path='.'):

@@ -15,7 +15,6 @@ should inherit from this class.
 # ------------------------------------------------------------------------------------------------------------
 
 import numpy as np
-import logging
 from abc import ABC, abstractmethod
 
 

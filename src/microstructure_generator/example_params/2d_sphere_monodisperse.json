@@ -1,0 +1,12 @@
+{
+    "structure_type": "sphere_packing",
+    "is_3d": false,
+    "domain_size": [1.0, 1.0],
+    "resolution": [100, 100],
+    "packing_mode": "monodisperse",
+    "sphere_radius": 0.02,
+    "target_porosity": 0.4,
+    "max_attempts": 10000,
+    "show_plot": true,
+    "directory_path": "~/tann-research-project/data/generated_microstructures"
+}
