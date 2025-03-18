@@ -33,18 +33,22 @@ class StructureParams:
         self.is_3d = True
         self.domain_size = [1.0, 1.0, 1.0]  # [x, y, z] or [x, y] for 2D
         self.resolution = [100, 100, 100]    # Grid resolution
-        
+        self.target_porosity = 0.4           # Target porosity
+        self.max_attempts = 1000            # Maximum placement attempts
+        self.batch_size = 100               # Batch per placement
+        self.margin = 5e-3                  # Margin between porosities, and boundary
         # Sphere packing parameters
         if self.structure_type == 'sphere_packing':
-            self.target_porosity = 0.4           # Target porosity
-            self.max_attempts = 10000            # Maximum placement attempts
         
-            # Size distribution for polydisperse packing
+            # Size distribution for packing
             self.size_distribution = {
                 'type': 'monodisperse',             # 'monodisperse', 'lognormal', 'uniform', or 'custom'
                 'radius': 0.1,              # Radius
             }
         
+        # Move factor for packing relaxation
+        self.move_factor = 0.05
+
         # Visualization parameters
         self.show_plot = False               # Show plot interactively
 
@@ -67,7 +71,10 @@ class StructureParams:
             'resolution': self.resolution,
             'target_porosity': self.target_porosity,
             'max_attempts': self.max_attempts,
+            'batch_size': self.batch_size,
+            'margin': self.margin,
             'size_distribution': self.size_distribution,
+            'move_factor': self.move_factor,
             'show_plot': self.show_plot,
             'directory_path': self.directory_path,
             'filename': self.filename
@@ -135,6 +142,16 @@ class StructureParams:
         # Check porosity
         if not 0 < self.target_porosity < 1:
             return False, "Porosity must be between 0 and 1"
+
+        # Check max attempts
+        if self.max_attempts < 1:
+            return False, "Max attempt cannot be smaller than 1"
+        
+        # Check batch size
+        if self.batch_size < 1:
+            return False, "Batch size cannot be smaller than 1"
+        elif self.batch_size > self.max_attempts:
+            return False, "Batch size cannot be greater than max attempts"
         
         # Specific checks for sphere packing
         if self.structure_type == 'sphere_packing':
@@ -188,34 +205,3 @@ class StructureParams:
             return False, f"Unsupported structure type: {self.structure_type}"
         
         return True, "Parameters are valid"
-
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-# 3. EXAMPLE USAGE
-# ----------------------------------------------------------------------------------------------------------------------
-
-if __name__ == "__main__":
-    # Create default parameters
-    params = StructureParams()
-    
-    # Modify some parameters
-    params.domain_size = [2.0, 2.0, 2.0]
-    params.resolution = [200, 200, 200]
-    params.size_distribution = {
-        'type': 'lognormal',
-        'mean': 0.15,
-        'sigma': 0.4,
-        'min_radius': 0.05,
-        'max_radius': 0.5
-    }
-    
-    # Validate parameters
-    valid, message = params.validate()
-    if valid:
-        print("Parameters are valid")
-        # Save parameters to file
-        params.save("example_params.json")
-        print("Parameters saved to example_params.json")
-    else:
-        print(f"Parameter validation failed: {message}")

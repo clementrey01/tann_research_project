@@ -104,7 +104,45 @@ def save_metadata(metadata, filename, directory='.'):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 4. LOAD METADATA
+# 4. SAVE METADATA
+# ----------------------------------------------------------------------------------------------------------------------
+
+def save_data(data, filename, directory='.'):
+    """
+    Save metadata dictionary to JSON file.
+    
+    Parameters:
+    -----------
+    data: dict
+        Data dictionary
+    filename: str
+        Output filename
+    directory: str
+        Output directory
+    
+    Returns:
+    --------
+    None
+    """
+
+    data_filename = os.path.join(directory,  filename + '_data.json')
+
+    # Convert numpy arrays to lists for JSON serialization
+    for key, value in data.items():
+        if isinstance(value, np.ndarray):
+            data[key] = value.tolist()
+    
+    # Save metadata to file
+    with open(data_filename, 'w') as f:
+        json.dump(data, f, indent=4)
+    
+    logging.info(f"Saved data to {data_filename}")
+    
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# 5. LOAD METADATA
 # ----------------------------------------------------------------------------------------------------------------------
 
 def load_metadata(filename):
@@ -132,7 +170,7 @@ def load_metadata(filename):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 5. LOAD PARAMETERS FROM FILE
+# 6. LOAD PARAMETERS FROM FILE
 # ----------------------------------------------------------------------------------------------------------------------
 
 def load_params_from_file(filename, directory_path='.'):

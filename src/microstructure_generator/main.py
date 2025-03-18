@@ -20,7 +20,7 @@ from configuration.config import StructureParams
 from structures.sphere_packing import SpherePacking
 from export.vtk_exporter import VTKexporter
 from visualization.visualizer import Visualizer
-from utils.io import save_metadata, load_params_from_file, create_unique_output_path
+from utils.io import save_data, save_metadata, load_params_from_file, create_unique_output_path
 
 
 
@@ -103,7 +103,10 @@ def main():
         structure.generate(
             size_distribution=params.size_distribution,
             target_porosity=params.target_porosity,
-            max_attempts=params.max_attempts
+            max_attempts=params.max_attempts,
+            batch_size=params.batch_size,
+            mov_factor=params.move_factor,
+            margin=params.margin
         )
         
         # Create voxel grid
@@ -137,20 +140,33 @@ def main():
             params.resolution
         )
 
-        formatted_porosity = f"{structure.porosity:.3f}"
         # Save metadata
+        formatted_porosity = f"{structure.porosity:.3f}"
         metadata = {
             'structure_type': params.structure_type,
             'is_3d': params.is_3d,
-            'size distribution' : params.size_distribution,
+            'size_distribution' : params.size_distribution,
             'domain_size': params.domain_size,
             'resolution': params.resolution,
+            'target_porosity': params.target_porosity,
             'porosity': formatted_porosity,
-            'num_spheres': len(structure.centers) if structure.centers is not None else 0
+            'num_spheres': len(structure.centers) if structure.centers is not None else 0,
+            'max_attempts': params.max_attempts,
+            'batch_size': params.batch_size,
+            'margin': params.margin,
+            'move_factor': params.move_factor
         }
         
         save_metadata(metadata, output_filename, output_directory)
-        
+
+        # Save data
+        data = {
+            'radii': structure.radii,
+            'centers': structure.centers
+        }
+
+        save_data(data, output_filename, output_directory)
+
         # Visualize if requested
         if args.visualize:
             logging.info("Visualizing microstructure...")

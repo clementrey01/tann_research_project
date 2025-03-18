@@ -4,7 +4,7 @@
     "domain_size": [1.0, 1.0],
     "resolution": [100, 100],
     "target_porosity": 0.4,
-    "max_attempts": 10000,
+    "max_attempts": 1000,
     "size_distribution": {
         "type": "monodisperse",
         "radius": 0.02

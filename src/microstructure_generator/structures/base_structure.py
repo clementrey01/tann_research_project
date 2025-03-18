@@ -140,7 +140,7 @@ class BaseStructure(ABC):
     # ------------------------------------------------------------------------------------------------
 
     @abstractmethod
-    def visualize(self, show_domain=True, figsize=(10, 8)):
+    def visualize(self):
         """
         Visualize the generated microstructure.
         
