@@ -12,8 +12,9 @@ This module contains the class for exporting microstructures to VTK format.
 # ------------------------------------------------------------------------------------------------------------
 
 import os
-import numpy as np
 import logging
+import struct
+import numpy as np
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. VTK EXPORTER CLASS
@@ -29,7 +30,7 @@ class VTKexporter:
     # ------------------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def export_vtk_structured(filename, directory, grid, material_data, zone_data, resolution):
+    def export_vtk_structured(filename, directory, material_data, zone_data, resolution):
         """
         Export structured grid to VTK format.
         
@@ -55,16 +56,109 @@ class VTKexporter:
         
         # Export material ID data
         material_filename = os.path.join(directory, filename + '_materialID.vtk')
-        VTKexporter._export_vtk_field(material_filename, grid, material_data, "materialID", resolution)
+        VTKexporter._export_vtk_amitex(material_filename, material_data, "materialID", resolution)
 
         # Export zone ID data
         zone_filename = os.path.join(directory, filename + '_zoneID.vtk')
-        VTKexporter._export_vtk_field(zone_filename, grid, zone_data, "zoneID", resolution)
+        VTKexporter._export_vtk_amitex(zone_filename, zone_data, "zoneID", resolution)
 
         logging.info(f'Successfully exported VTK files to {filename}.')
     
+
+
     # ------------------------------------------------------------------------------------------------------------
-    # 2.2 EXPORT VTK FIELD
+    # 2.2 EXPORT VTK FIELD (AMITEX_FFTP COMPATIBLE - STRUCTURED POINTS BINARY)
+    # ------------------------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def _export_vtk_amitex(filename, field_data, field_name, resolution, origin=(0.0, 0.0, 0.0), spacing=(1.0, 1.0, 1.0), data_type="unsigned_short"):
+        """Export VTK file for AMITEX_FFTP"""
+
+        # Validate that material or zone IDs are properly numbered (consecutive with no gaps)
+        if field_name.lower() == "materialid":
+            # Get unique material IDs, excluding 0 if present
+            unique_ids = np.unique(field_data)
+            if 0 in unique_ids:
+                unique_ids = unique_ids[unique_ids != 0]
+            
+            # Check if IDs are consecutive
+            expected_ids = np.arange(1, len(unique_ids) + 1)
+            if not np.array_equal(unique_ids, expected_ids):
+                logging.warning(f"Material IDs should be consecutive from 1 to {len(unique_ids)}")
+                logging.warning(f"Found IDs: {unique_ids}")
+                
+                # Auto-fix material IDs
+                old_to_new = {old: new for old, new in zip(unique_ids, expected_ids)}
+                for i in range(field_data.size):
+                    if field_data.flat[i] != 0:  # Keep 0 as is
+                        field_data.flat[i] = old_to_new[field_data.flat[i]]
+                
+                logging.info("Material IDs have been renumbered to be consecutive")
+        
+        # Determine if the field is 2D or 3D
+        is_3d = len(resolution) == 3
+
+        if is_3d:
+            nx, ny, nz = resolution
+        else:
+            nx, ny = resolution
+            nz = 1
+        
+        # Calculate number of cells
+        cell_count = nx * ny * nz
+    
+        # For STRUCTURED_POINTS, the dimensions in the header must be nx+1, ny+1, nz+1
+        # because DIMENSIONS in the header refers to number of points, not cells
+        vtk_dims = (nx+1, ny+1, nz+1) if is_3d else (nx+1, ny+1, 1+1)
+        
+        # Ensure field_data has correct shape
+        if field_data.size != cell_count:
+            raise ValueError(f"Field data size ({field_data.size}) doesn't match cell count ({cell_count})")
+        
+        # Flatten the field data in the correct order (Fortran order for VTK)
+        if field_data.ndim > 1:
+            field_data_flat = field_data.ravel(order='F')
+        else:
+            field_data_flat = field_data
+        
+        # Type mapping for Python struct
+        type_map = {
+            'char': 'b', 'short': 'h', 'int': 'i', 'long': 'l',
+            'unsigned_char': 'B', 'unsigned_short': 'H', 'unsigned_int': 'I', 'unsigned_long': 'L',
+            'float': 'f', 'double': 'd'
+        }
+        
+        if data_type not in type_map:
+            raise ValueError(f"Unsupported data type: {data_type}")
+        
+        struct_format = '>' + type_map[data_type]  # '>' for big-endian
+        
+        # Write binary VTK file
+        with open(filename, 'wb') as f:
+            # Write header (ASCII part) - ensuring exact format required by AMITEX_FFTP
+            header = f"""# vtk DataFile Version 4.5
+{field_name}
+BINARY
+DATASET STRUCTURED_POINTS
+DIMENSIONS    {vtk_dims[0]}   {vtk_dims[1]}   {vtk_dims[2]}
+ORIGIN    {origin[0]:.3f}   {origin[1]:.3f}   {origin[2]:.3f}
+SPACING    {spacing[0]:.6f}    {spacing[1]:.6f}   {spacing[2]:.6f}
+CELL_DATA   {cell_count}
+SCALARS {field_name} {data_type}
+LOOKUP_TABLE default
+"""
+            f.write(header.encode('ascii'))
+            
+            # Write binary data in big-endian format
+            for value in field_data_flat:
+                f.write(struct.pack(struct_format, int(value)))
+        
+        logging.info(f'Successfully exported AMITEX-compatible VTK file to {filename}.')
+
+
+
+    # ------------------------------------------------------------------------------------------------------------
+    # 2.2 EXPORT VTK FIELD (LEGACY FORMAT - STRUCTURED GRID)
     # ------------------------------------------------------------------------------------------------------------
 
     @staticmethod

@@ -3,14 +3,11 @@
     "is_3d": false,
     "domain_size": [1.0, 1.0],
     "resolution": [100, 100],
-    "packing_mode": "polydisperse",
-    "target_porosity": 0.4,
+    "target_porosity": 0.2,
     "max_attempts": 10000,
     "size_distribution": {
-        "type": "normal",
-        "mean": 0.04,
-        "sigma": 0.01,
-        "min_radius": 0.02,
+        "type": "uniform",
+        "min_radius": 0.01,
         "max_radius": 0.06
     },
     "show_plot": true,

@@ -115,7 +115,7 @@ class BaseStructure(ABC):
     # ------------------------------------------------------------------------------------------------------------
 
     @abstractmethod
-    def assign_material_and_zone(self, grid):
+    def assign_material_and_zone(self, grid, resolution):
         """
         Assign material and zone information to each point in the grid.
         
@@ -127,9 +127,9 @@ class BaseStructure(ABC):
         Returns:
         --------
         material_data: numpy.ndarray
-            Material ID for each grid point (0=matrix, 1=pore).
+            Material ID for each grid point (1=matrix, 2=pore).
         zone_data: numpy.ndarray
-            Zone ID for each grid point (0=matrix, >0=specific pore ID).
+            Zone ID for each grid point (1=matrix, 2=pore).
         """
         return np.array([]), np.array([])
 

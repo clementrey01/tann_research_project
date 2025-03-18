@@ -89,6 +89,7 @@ class Visualizer:
     # ------------------------------------------------------------------------------------------------------------
     # 2.2 PLOT 3D SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------
+
     def _plot_sphere_packing_3d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, viz_filename=None):
         """
         Plot 3D sphere packing visualization.
@@ -198,6 +199,7 @@ class Visualizer:
     # ------------------------------------------------------------------------------------------------------------
     # 2.3 PLOT 2D SPHERE PACKING
     # ------------------------------------------------------------------------------------------------------------
+
     def _plot_sphere_packing_2d(self, centers, radii, domain_size, porosity=None, figsize=(10, 8), show=False, viz_filename=None):
         """
         Plot 2D sphere packing visualization.
@@ -297,7 +299,8 @@ class Visualizer:
 
     # ------------------------------------------------------------------------------------------------------------
     # 2.4 PLOT SPHERE SIZE DISTRIBUTION
-    # ------------------------------------------------------------------------------------------------------------    
+    # ------------------------------------------------------------------------------------------------------------ 
+   
     def plot_size_distribution(self, radii, bins=20, figsize=(10, 6), show=False, directory='.', filename=None):
         """
         Plot size distribution histogram.

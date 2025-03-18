@@ -36,16 +36,13 @@ class StructureParams:
         
         # Sphere packing parameters
         if self.structure_type == 'sphere_packing':
-            self.packing_mode = 'monodisperse'   # 'monodisperse' or 'polydisperse'
-            self.sphere_radius = 0.1             # For monodisperse packing
             self.target_porosity = 0.4           # Target porosity
             self.max_attempts = 10000            # Maximum placement attempts
         
             # Size distribution for polydisperse packing
             self.size_distribution = {
-                'type': 'uniform',             # 'lognormal', 'uniform', or 'custom'
-                'min_radius': 0.05,              # Minimum radius
-                'max_radius': 0.25,               # Maximum radius
+                'type': 'monodisperse',             # 'monodisperse', 'lognormal', 'uniform', or 'custom'
+                'radius': 0.1,              # Radius
             }
         
         # Visualization parameters
@@ -68,8 +65,6 @@ class StructureParams:
             'is_3d': self.is_3d,
             'domain_size': self.domain_size,
             'resolution': self.resolution,
-            'packing_mode': self.packing_mode,
-            'sphere_radius': self.sphere_radius,
             'target_porosity': self.target_porosity,
             'max_attempts': self.max_attempts,
             'size_distribution': self.size_distribution,
@@ -143,43 +138,51 @@ class StructureParams:
         
         # Specific checks for sphere packing
         if self.structure_type == 'sphere_packing':
-            if self.packing_mode == 'monodisperse':
-                if self.sphere_radius <= 0:
-                    return False, "Sphere radius must be positive"
-                
-                # Check if radius is too large for domain
-                max_dimension = min(self.domain_size)
-                if self.sphere_radius > max_dimension / 2:
-                    return False, f"Sphere radius ({self.sphere_radius}) is too large for domain (max allowed: {max_dimension/2})"
+
+            if self.size_distribution['type'] == 'monodisperse':
+                if self.size_distribution['radius'] <= 0:
+                    return False, "Radius must be positive"
+                if self.size_distribution['radius'] >= min(self.domain_size)/2:
+                    return False, "Radius can't be bigger than half the domain size"
+
+
+            elif self.size_distribution['type'] == 'lognormal':
+                if self.size_distribution['mean'] <= 0:
+                    return False, "Mean radius must be positive"
+                if self.size_distribution['sigma'] <= 0:
+                    return False, "Sigma must be positive"
+                if self.size_distribution['max_radius'] >= min(self.domain_size)/2:
+                    return False, "Max radius can't be bigger than half the domain size"
             
-            elif self.packing_mode == 'polydisperse':
-                if self.size_distribution['type'] == 'lognormal':
-                    if self.size_distribution['mean'] <= 0:
-                        return False, "Mean radius must be positive"
-                    if self.size_distribution['sigma'] <= 0:
-                        return False, "Sigma must be positive"
-                
-                elif self.size_distribution['type'] == 'uniform':
-                    if self.size_distribution['min_radius'] <= 0:
-                        return False, "Minimum radius must be positive"
-                    if self.size_distribution['max_radius'] <= self.size_distribution['min_radius']:
-                        return False, "Maximum radius must be greater than minimum radius"
+
+            elif self.size_distribution['type'] == 'uniform':
+                if self.size_distribution['min_radius'] <= 0:
+                    return False, "Minimum radius must be positive"
+                if self.size_distribution['max_radius'] <= self.size_distribution['min_radius']:
+                    return False, "Maximum radius must be greater than minimum radius"
+                if self.size_distribution['max_radius'] >= min(self.domain_size)/2:
+                    return False, "Max radius can't be bigger than half the domain size"
 
 
-                elif self.size_distribution['type'] == 'normal':
-                    if self.size_distribution['mean'] <= 0:
-                        return False, "Mean radius must be positive"
-                    if self.size_distribution['sigma'] <= 0:
-                        return False, "Sigma must be positive"
-                
-                elif self.size_distribution['type'] == 'custom':
-                    if 'radii' not in self.size_distribution or not self.size_distribution['radii']:
-                        return False, "Custom distribution must specify radii"
-                    if any(r <= 0 for r in self.size_distribution['radii']):
-                        return False, "All radii must be positive"
-        
-                else:
-                    return False, f"Unknown size distribution type: {self.size_distribution['type']}"
+            elif self.size_distribution['type'] == 'normal':
+                if self.size_distribution['mean'] <= 0:
+                    return False, "Mean radius must be positive"
+                if self.size_distribution['sigma'] <= 0:
+                    return False, "Sigma must be positive"
+                if self.size_distribution['max_radius'] >= min(self.domain_size)/2:
+                    return False, "Max radius can't be bigger than half the domain size"
+
+
+            elif self.size_distribution['type'] == 'custom':
+                if 'radii' not in self.size_distribution or not self.size_distribution['radii']:
+                    return False, "Custom distribution must specify radii"
+                if any(r <= 0 for r in self.size_distribution['radii']):
+                    return False, "All radii must be positive"
+                if max(self.size_distribution['radii']) >= min(self.domain_size)/2:
+                    return False, "Max radius can't be bigger than half the domain size"
+    
+            else:
+                return False, f"Unknown size distribution type: {self.size_distribution['type']}"
         
         else:
             return False, f"Unsupported structure type: {self.structure_type}"
@@ -199,7 +202,6 @@ if __name__ == "__main__":
     # Modify some parameters
     params.domain_size = [2.0, 2.0, 2.0]
     params.resolution = [200, 200, 200]
-    params.packing_mode = 'polydisperse'
     params.size_distribution = {
         'type': 'lognormal',
         'mean': 0.15,

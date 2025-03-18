@@ -99,36 +99,31 @@ def main():
         structure = SpherePacking(domain_size=params.domain_size, is_3d=params.is_3d)
         
         # Generate sphere packing
-        if params.packing_mode == 'monodisperse':
-            structure.generate(
-                mode='monodisperse',
-                radius=params.sphere_radius,
-                target_porosity=params.target_porosity,
-                max_attempts=params.max_attempts
-            )
-        elif params.packing_mode == 'polydisperse':
-            structure.generate(
-                mode='polydisperse',
-                size_distribution=params.size_distribution,
-                target_porosity=params.target_porosity,
-                max_attempts=params.max_attempts
-            )
-        else:
-            raise ValueError(f"Unknown packing mode: {params.packing_mode}")
+
+        structure.generate(
+            size_distribution=params.size_distribution,
+            target_porosity=params.target_porosity,
+            max_attempts=params.max_attempts
+        )
         
         # Create voxel grid
         grid = structure.create_voxel_grid(params.resolution)
         logging.info(f"Created voxel grid with {len(grid)} points")
         
         # Assign material and zone data
-        material_data, zone_data = structure.assign_material_and_zone(grid)
+        material_data, zone_data = structure.assign_material_and_zone(grid, params.resolution)
         logging.info("Assigned material and zone data")
 
         ## ------------------------------------- EXPORT STRUCTURE ------------------------------------------------------
 
+        if params.is_3d:
+            dim_var = '3d'
+        else:
+            dim_var = '2d'
+    
         # Create folder and filename 
         if params.filename is None:
-            output_filename = f"{params.structure_type}_{params.packing_mode}_{params.domain_size}_{structure.porosity:.2f}"
+            output_filename = f"{dim_var}_{params.structure_type}_{params.size_distribution.get('type', 'monodisperse')}_{params.domain_size}_{structure.porosity:.2f}"
         else:
             output_filename = params.filename
         output_directory = create_unique_output_path(params.directory_path, output_filename)
@@ -137,7 +132,6 @@ def main():
         VTKexporter.export_vtk_structured(
             output_filename,
             output_directory, 
-            grid, 
             material_data, 
             zone_data, 
             params.resolution
@@ -147,11 +141,10 @@ def main():
         # Save metadata
         metadata = {
             'structure_type': params.structure_type,
-            'packing_mode': params.packing_mode,
+            'is_3d': params.is_3d,
             'size distribution' : params.size_distribution,
             'domain_size': params.domain_size,
             'resolution': params.resolution,
-            'is_3d': params.is_3d,
             'porosity': formatted_porosity,
             'num_spheres': len(structure.centers) if structure.centers is not None else 0
         }

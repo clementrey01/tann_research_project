@@ -1,6 +1,6 @@
 # Microstructure Generator
 
-The Microstructure Generator is a tool designed to generate mmicrostructures with random porosities. So far, it is only able to generate sphere packings.
+The Microstructure Generator is a tool designed to generate microstructures with random porosities. So far, it is only able to generate sphere packings.
 
 ## Project Structure
 
@@ -53,10 +53,13 @@ Use a custom configuration file and enable visualization.
 
 The `example_params/` directory contains several example JSON files for different configurations:
 
-- `3d_polydisperse_uniform_filename.json`: 3D polydisperse sphere packing with a uniform size distribution.
 - `2d_sphere_monodisperse.json`: 2D monodisperse sphere packing.
-- `2d_sphere_polydisperse_custom.json`: 2D polydisperse sphere packing with a custom size distribution.
-- `3d_sphere_polydisperse_lognormal.json`: 3D polydisperse sphere packing with a lognormal size distribution.
+- `3d_sphere_monodisperse.json`: 3D monodisperse sphere packing.
+- `3d_sphere_uniform_filename.json`: 3D polydisperse sphere packing with a uniform size distribution and a custom filename.
+- `2d_sphere_custom.json`: 2D polydisperse sphere packing with a custom size distribution.
+- `3d_sphere_lognormal.json`: 3D polydisperse sphere packing with a lognormal size distribution.
+- `2d_sphere_normal.json`: 2D polydisperse sphere packing with a normal size distribution.
+- `2d_sphere_uniform.json`: 2D polydisperse sphere packing with a uniform size distribution.
 
 
 ### Parameters
@@ -67,7 +70,6 @@ The following parameters can be configured in the JSON files:
 - `is_3d`: Boolean indicating whether the structure is 3D.
 - `domain_size`: List specifying the size of the domain. For example, `[1.0, 1.0]` in 2D or `[1.0, 1.0, 1.0]` in 3D.
 - `resolution`: List specifying the resolution of the domain (e.g., `[100, 100]` in 2D).
-- `packing_mode`: Mode of packing (e.g., `monodisperse`, `polydisperse` for sphere packing).
 - `sphere_radius`: Radius of the spheres (for monodisperse packing).
 - `target_porosity`: Target porosity of the structure (e.g., `0.2` for 20%).
 - `max_attempts`: Maximum number of attempts to place spheres (e.g., 1000). For polydisperse sphere packing, it is the maximum attempts per sphere.
@@ -85,5 +87,3 @@ The `visualization/visualize.py` module provides functions to plot the generated
 ### Export
 
 The `export/vtk_exporter.py` module allows exporting the generated microstructures to VTK format, which can be visualized using tools like ParaView.
-
-

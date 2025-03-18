@@ -3,13 +3,12 @@
     "is_3d": true,
     "domain_size": [1.0, 1.0, 1.0],
     "resolution": [100, 100, 100],
-    "packing_mode": "polydisperse",
     "target_porosity": 0.2,
     "max_attempts": 10000,
     "size_distribution": {
         "type": "uniform",
-        "min_radius": 0.05,
-        "max_radius": 0.12
+        "min_radius": 0.02,
+        "max_radius": 0.08
     },
     "show_plot": true,
     "directory_path": "~/tann-research-project/data/generated_microstructures",

@@ -42,5 +42,5 @@ So far, this project is able to :
 ## Setup Instructions
 
 This project relies on :
-- **Python 3.12** for the language
+- **Python 3.13** for the language
 - **Anaconda** for managing the environment and the utilities. The file to install all utilities is *environment.yml*. Namely, it relies on **Pytorch**.
