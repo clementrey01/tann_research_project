@@ -17,6 +17,11 @@ Starting point : article [@khristenkoStatisticalFrameworkGenerating2020] ,
 - [ ] Do we perform it on FEM or FFT ?
 - [ ] How to parametrize a mesh so that it can depend solely on parameters ? How to find them ?
 
+
+on veut sigma / epsilon ou moy(sigma) moy(epsilon) ? comment avoir max(sigma) max(epsilon) ?
+se renseigner sur algo convergence
+
+
 ## PGD, FFT, FEM, POD, what to choose ? 
 
 - FEM : generally the best, but very very computer expensive

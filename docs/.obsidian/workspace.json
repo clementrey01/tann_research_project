@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "notes/numerical_simulations.md",
+                "file": "notes/Feuille de route.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "numerical_simulations"
+              "title": "Feuille de route"
             }
           },
           {
@@ -194,8 +194,9 @@
   },
   "active": "15f64650aca30673",
   "lastOpenFiles": [
-    "notes/image-analysis.md",
     "notes/Feuille de route.md",
+    "notes/numerical_simulations.md",
+    "notes/image-analysis.md",
     "literature_notes/robertsonLocalGlobalDecompositions2023.md",
     "literature_notes/generaleInverseStochasticMicrostructure2024.md",
     "literature_notes/henkesThreedimensionalMicrostructureGeneration2022.md",
@@ -206,7 +207,6 @@
     "zotero/literature_notes_template.md",
     "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
     "literature_notes/bargmannGeneration3DRepresentative2018.md",
-    "notes/numerical_simulations.md",
     "Untitled.md",
     "zotero/TANN project.json",
     "bibliography.bib",
