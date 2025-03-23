@@ -105,6 +105,7 @@ class BaseStructure(ABC, Generic[T]):
         self,
         grid: np.ndarray,
         resolution: tuple[int, int] | tuple[int, int, int],
+        *args,
     ) -> tuple[np.ndarray, np.ndarray]:
         """
         Assign material and zone information to each point in the grid.
@@ -116,6 +117,9 @@ class BaseStructure(ABC, Generic[T]):
 
         resolution : tuple[int, int] | tuple[int, int, int]
             Number of points in each dimension.
+        
+        (Optional) logger: logging.Logger
+            Logger initialized in main
 
         Returns:
         --------

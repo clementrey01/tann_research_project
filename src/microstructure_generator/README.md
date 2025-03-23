@@ -1,6 +1,51 @@
 # Microstructure Generator
 
-The Microstructure Generator is a tool designed to generate microstructures with random porosities. So far, it is only able to generate sphere packings.
+The Microstructure Generator is a python3 program designed to generate and analyze virtual microstructures with random porosities for materials science simulations. 
+
+The tool creates statistically representative volume elements that are exported to VTK files for mechanical simulations. The VTK format is simple to be compatible with all softwares, like AMITEX.
+
+Currently, it supports sphere packing configurations with various size distributions in both 2D and 3D.
+
+<img src="./images/Readme_img_pres.jpg" alt="Examples of generated structures" width="400"/>
+
+<p> <br> </p>
+
+## Getting started
+
+### Prerequisites
+
+The following dependencies are required to run the Microstructure Generator :
+
+#### Python built-in libraries
+
+- logging, abc, multiprocessing, typing, concurrent, random
+
+#### External dependencies
+
+- NumPy, SciPy, Matplotlib
+
+### Installation
+
+1. Clone the repository
+   ```console
+   BLABLIBLOU (add repo text)
+   ```
+2. Install dependencies
+   
+   ###### With pip
+   ```console
+   pip install numpy scipy matplotlib
+   ```
+
+   ###### With conda
+   ```console
+   conda install -c conda-forge numpy scipy matplotlib
+   ```
+3. Verify installation
+   ```console
+   python3 main.py --help
+   ```
+<p> <br> </p>
 
 ## Project Structure
 
@@ -13,6 +58,8 @@ The Microstructure Generator is a tool designed to generate microstructures with
   - **`sphere_packing.py`**: Implements the sphere packing structure, supporting 2D and 3D configurations with various size distributions (monodisperse, normal, lognormal, uniform, custom).
 - **`visualization/visualize.py`**: Provides functions to plot and visualize the generated microstructures.
 - **`utils/io.py`**: Contains utility functions for input/output operations.
+- **`utils/logging_utils.py`**: Contains utility functions to set up logging formatter.
+<p> <br> </p>
 
 ## Usage
 
@@ -20,34 +67,66 @@ The Microstructure Generator is a tool designed to generate microstructures with
 
 The project can be run from the command line with various options:
 
-- **Basic Usage**:
+#### Command line parameters
+
+- `--config | -c`: Specify a configuration file (json) (default: default parameters).
+- `--number | -n`: Specify the number of structures generated with the same parameters (default: 1).
+- `--output-dir | -o`: Directory to save outputs (default: current directory)
+<p> <br> </p>
+
+- `--all-outputs`: Enable all outputs: save VTK, visualize, save images, and save logs (default: disabled)
+- `--save-vtk`: Save VTK files (default : disabled).
+- `--visualize | -v`: Visualize microstructures (default: disabled).
+- `--save-images`: Save microstructure images (default: disabled).
+- `--save-dist`: Save distribution regression (default: disabled). Overridden by `--save-images`
+- `--save-logs`: Save logs file (default: disabled).
+- `--log-file`: Custom log filename (empty for auto-generated name).
+
+- `--log-level`: Set the logging level (default: INFO).
+
+<p> <br> </p>
+
+#### Basic Usage 
+
   ```console
   python3 main.py
   ```
 
-This command runs the generator with standard parameters and no visualization.
+This command runs the generator with standard parameters, one microstructure and no visualization.
 
-- **With Configuration File**:
+#### With Configuration File
+
   ```console
   python3 main.py --config example_params/example.json
   ```
 
 Specify a configuration file to use custom parameters.
 
-- **With Visualization**:
+#### With Visualization 
+
   ```console
   python3 main.py --visualize
   ```
 
 Enable visualization of the generated microstructure.
 
-- **Combined Options**:
+#### With several structures
+
   ```console
-  python3 main.py -c example_params/example.json -v
+  python3 main.py --number
   ```
 
-Use a custom configuration file and enable visualization.
+Generate several microstructures with the same parameters
 
+#### Combined Options
+
+  ```console
+  python3 main.py -c example_params/example.json -n 20 --all-outputs -o ../../data/generated_microstructures/
+  ```
+
+Use a custom configuration file, generate 20 microstructures, store data and enable visualization
+
+<p> <br> </p>
 
 ### Example JSON Parameter Files
 
@@ -61,6 +140,7 @@ The `example_params/` directory contains several example JSON files for differen
 - `2d_sphere_normal_batchsize.json`: 2D polydisperse sphere packing with a normal size distribution and a custom batch size.
 - `2d_sphere_uniform_movefactor.json`: 2D polydisperse sphere packing with a uniform size distribution and a custom move factor.
 
+<p> <br> </p>
 
 ### Parameters
 
@@ -75,17 +155,65 @@ The following parameters can be configured in the JSON files:
 - `batch_size`: Number of positions generated per loop, for parallel checking (e.g., `100`).
 - `margin`: Margin between porosities, and between porosities and boundary (e.g., `5e-3`).
 - `size_distribution`: Dictionary specifying the size distribution parameters. Detail in `example_params/`.
+  - `type`: Type of distribution (`mononodisperse`, `lognormal`, `normal`, `uniform`)
+  - Distribution-specific parameters:
+    - For `normal` and `lognormal`: `mean`, `sigma`, `min_radius`, `max_radius`
+    - For `uniform`: `min_radius`, `max_radius`
+    - For `custom`: `radii`, `probabilities`
 - `move_factor`: Force factor of the paxking relaxation process.
-- `show_plot`: Boolean indicating whether to show the plot.
-- `directory_path`: Path to the directory where output files will be saved. For example, `../../data/generated_microstructures/`.
 - `filename`: Base name for the output files.
 
+#### Example configuration
+
+```json
+{
+    "structure_type": "sphere_packing",
+    "is_3d": false,
+    "domain_size": [1.0, 1.0],
+    "resolution": [100, 100],
+    "target_porosity": 0.4,
+    "max_attempts": 1000,
+    "batch_size": 100,
+    "margin": 5e-3,
+    "size_distribution": {
+        "type": "lognormal",
+        "mean": 0.05,
+        "sigma": 0.1,
+        "min_radius": 0.001,
+        "max_radius": 0.2
+    },
+    "move_factor": 0.05
+}
+```
+<p> <br> </p>
 
 ### Visualization
 
-The `visualization/visualize.py` module provides functions to plot the generated microstructures. It supports both 2D and 3D visualizations, including wireframe representations of spheres.
+The `visualization/visualize.py` module provides functions to plot the generated microstructures. It supports both 2D and 3D visualizations, including wireframe representations of spheres. It plots the microstructure and the radii size distribution of the said microstructure. If several microstructures are generated, it also plots the distribution of all generated radii with respect to the target theoretical distribution.
 
+<p float="left">
+  <img src="./images/sphere_packing_lognormal.png" width="33%" />
+  <img src="./images/sphere_packing_3d.png" width="33%" />
+  <img src="./images/sphere_packing_monodisperse.png" width="33%" />
+</p>
+
+#### Visualization options
+
+- Use `--visualize` or `-v` to display interactive plots during generation.
+- Use `--save-images` to save all visualization plots automatically.
+
+<p> <br> </p>
 
 ### Export
 
-The `export/vtk_exporter.py` module allows exporting the generated microstructures to VTK format, which can be visualized using tools like ParaView.
+The `export/vtk_exporter.py` module exports the generated microstructures to VTK format, which can be visualized using tools like ParaView. These files have a simple formatting to be compatible with all modeling softiwares, namely AMITEX. Two files are generated : `materialID.vtk` assigns to each voxel a material number, starting by "1". `zoneID.vtk` assigns to each voxel a zone number, starting by "1". Details can be found in `structures/sphere_packing.py`, in the function `assign_material_and_zone`.
+
+#### Export options
+
+- Use `--save-vtk` to save VTK files automatically.
+
+<p> <br> </p>
+
+## License
+
+BLA BLO BLOU

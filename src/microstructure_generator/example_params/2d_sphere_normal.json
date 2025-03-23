@@ -14,7 +14,5 @@
         "min_radius": 0.02,
         "max_radius": 0.06
     },
-    "move_factor": 0.05,
-    "show_plot": true,
-    "directory_path": "~/tann-research-project/data/generated_microstructures"
+    "move_factor": 0.05
 }

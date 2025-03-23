@@ -12,7 +12,5 @@
         "radii": [0.02, 0.04, 0.06],
         "probabilities": [0.2, 0.5, 0.3]
     },
-    "move_factor": 0.05,
-    "show_plot": true,
-    "directory_path": "~/tann-research-project/data/generated_microstructures"
+    "move_factor": 0.05
 }

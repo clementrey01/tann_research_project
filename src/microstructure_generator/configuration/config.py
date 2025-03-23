@@ -37,11 +37,7 @@ class StructureParams:
         # Move factor for packing relaxation
         self.move_factor = 0.05
 
-        # Visualization parameters
-        self.show_plot = False  # Show plot interactively
-
         # Storing the data
-        self.directory_path = "."  # Directory path to save the data
         self.filename = None  # Filename to save the data
 
     def to_dict(self) -> dict:
@@ -57,8 +53,6 @@ class StructureParams:
             "margin": self.margin,
             "size_distribution": self.size_distribution,
             "move_factor": self.move_factor,
-            "show_plot": self.show_plot,
-            "directory_path": self.directory_path,
             "filename": self.filename,
         }
 

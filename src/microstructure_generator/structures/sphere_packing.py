@@ -59,8 +59,9 @@ class SpherePacking(BaseStructure):
         bool
             Success of the generation process.
         """
-
+        logger = kwargs["logger"]
         if "size_distribution" not in kwargs:
+            logger.error("Size distribution must be specified for sphere packing")
             raise ValueError("Size distribution must be specified for sphere packing.")
 
         # Get parameters
@@ -72,6 +73,7 @@ class SpherePacking(BaseStructure):
         margin = kwargs["margin"]
 
         self.generate_packing(
+            logger,
             size_distribution,
             target_porosity,
             max_attempts,
@@ -83,6 +85,7 @@ class SpherePacking(BaseStructure):
 
     def generate_packing(
         self,
+        logger: logging.Logger,
         size_distribution: dict,
         target_porosity: float,
         max_attempts: int,
@@ -95,6 +98,8 @@ class SpherePacking(BaseStructure):
 
         Parameters:
         -----------
+        logger: logging.Logger
+            Logger initialized in main
         size_distribution: dict
             Dictionary with the parameters of the size distribution:
             - 'type': 'monodisperse' or 'lognormal' or 'normal' or 'uniform' or 'custom'
@@ -134,7 +139,7 @@ class SpherePacking(BaseStructure):
 
         # Generate candidate radii based on distribution type
         candidate_radii = self._generate_radius_distribution(
-            size_distribution, target_sphere_volume
+            logger, size_distribution, target_sphere_volume
         )
 
         # Find max possible radius for overlap check
@@ -155,8 +160,6 @@ class SpherePacking(BaseStructure):
         spatial_tree = None
         max_concurrent_checks = multiprocessing.cpu_count()
 
-        failed_attempt = False  # Relax at every step after the first failed attempt
-
         for radius in candidate_radii:
             # Calculate sphere volume
             sphere_volume = (
@@ -165,15 +168,12 @@ class SpherePacking(BaseStructure):
 
             # Check if adding this sphere would exceed target volume
             if total_sphere_volume + sphere_volume > target_sphere_volume:
-                if total_sphere_volume > 0.98 * target_sphere_volume:  # Close enough
+                if (
+                    abs(total_sphere_volume - target_sphere_volume) / domain_volume
+                    < 0.005
+                ):  # Close enough
                     break
                 continue
-
-            # Apply relaxation with negative margin to improve packing if failed attempt
-            if failed_attempt:
-                centers, radii = self._relax_packing(
-                    centers, radii, 2 * max_radius, -margin, dim, move_factor
-                )
 
                 # Rebuild spatial tree after relaxation
                 if len(centers) > 0:
@@ -268,7 +268,6 @@ class SpherePacking(BaseStructure):
 
             # If we couldn't place this radius, continue to the next one
             if not placed:
-                failed_attempt = True
                 continue
 
         # Apply one final relaxation
@@ -281,18 +280,13 @@ class SpherePacking(BaseStructure):
         self.radii = np.array(radii)
         self.porosity = total_sphere_volume / domain_volume
 
-        # Log the results
-        logging.info(
-            f"Generated {len(centers)} spheres with porosity {self.porosity:.3f}."
-        )
-        logging.info(f"Target porosity was {target_porosity:.3f}")
-
         return self.centers, self.radii
 
     def assign_material_and_zone(
         self,
         grid: np.ndarray,
         resolution: tuple[int, int] | tuple[int, int, int],
+        *args,
     ) -> tuple[np.ndarray, np.ndarray]:
         """
         Assign material and zone information to each point in the grid.
@@ -305,6 +299,9 @@ class SpherePacking(BaseStructure):
         resolution : tuple[int, int] | tuple[int, int, int]
             Number of points in each dimension.
 
+        (Optional) logger: logging.Logger
+            Logger initialized in main
+
         Returns:
         --------
         material_data: numpy.ndarray
@@ -314,7 +311,15 @@ class SpherePacking(BaseStructure):
             Zone ID for each grid point (1=matrix, 2=pore).
         """
 
+        logger = None
+        for arg in args:
+            if isinstance(arg, logging.Logger):
+                logger = arg
+            break
+
         if self.centers is None or self.radii is None:
+            if logger is not None:
+                logger.error("Can't assign material and zone if no packing")
             raise ValueError("Sphere packing not generated yet.")
 
         # Initialize arrays
@@ -340,17 +345,11 @@ class SpherePacking(BaseStructure):
         material_data = reshaped_material
         zone_data = reshaped_zone
 
-        logging.info(
-            f"Material data shape: {material_data.shape}, unique values: {np.unique(material_data)}"
-        )
-        logging.info(
-            f"Zone data shape: {zone_data.shape}, unique values: {np.unique(zone_data)}"
-        )
-
         return material_data, zone_data
 
     def _generate_radius_distribution(
         self,
+        logger: logging.Logger,
         size_distribution: dict,
         target_sphere_volume: float,
     ) -> np.ndarray:
@@ -359,6 +358,8 @@ class SpherePacking(BaseStructure):
 
         Parameters:
         -----------
+        logger: logging.Logger
+            Logger initialized in main
         size_distribution: dict
             Dictionary with the parameters of the size distribution.
 
@@ -466,6 +467,7 @@ class SpherePacking(BaseStructure):
             )
 
         else:
+            logger.error(f"Unkown packing distribution type : {dist_type}")
             raise ValueError(
                 f"Unknown distribution type: {dist_type}. Use 'monodisperse', 'lognormal', 'normal', 'uniform', or 'custom'."
             )
@@ -642,7 +644,7 @@ class SpherePacking(BaseStructure):
         -----------
         show_domain : bool
             Whether to show the domain boundaries
-            
+
         figsize : tuple
             Figure size (width, height) in inches
 

@@ -1,11 +1,11 @@
 import logging
-import os
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize
 from matplotlib.patches import Circle
+from scipy.stats import lognorm, norm, uniform
 
 
 class Visualizer:
@@ -16,9 +16,6 @@ class Visualizer:
     def plot_sphere_packing(
         self,
         data: dict,
-        show: bool,
-        directory: str,
-        filename: str,
         figsize=(10, 8),
     ) -> plt.Figure:
         """
@@ -29,22 +26,13 @@ class Visualizer:
         data : dict
             Dictionary containing centers, radii, domain_size, is_3d, porosity
 
-        show : bool
-            Whether to show the plot.
-
-        directory: str
-            Output directory
-
-        filename : str
-            Filename of the figure (if None, figure is not saved).
-
         figsize : tuple
             Figure size (width, height). By default it is (10,8)
 
         Returns:
         --------
-        fig : matplotlib figure
-            The figure object
+        fig: plt.Figure
+            Figure to be saved
         """
 
         centers = data["centers"]
@@ -53,21 +41,17 @@ class Visualizer:
         is_3d = data["is_3d"]
         porosity = data["porosity"]
 
-        # Make filename path
-        if filename is not None:
-            viz_filename = os.path.join(directory, filename + "_sphere_packing.png")
-        else:
-            viz_filename = None
-
         # Choose which function to use
         if is_3d:
-            return self._plot_sphere_packing_3d(
-                centers, radii, domain_size, porosity, show, viz_filename, figsize
+            fig = self._plot_sphere_packing_3d(
+                centers, radii, domain_size, porosity, figsize
             )
         else:
-            return self._plot_sphere_packing_2d(
-                centers, radii, domain_size, porosity, show, viz_filename, figsize
+            fig = self._plot_sphere_packing_2d(
+                centers, radii, domain_size, porosity, figsize
             )
+
+        return fig
 
     def _plot_sphere_packing_3d(
         self,
@@ -75,8 +59,6 @@ class Visualizer:
         radii: list[float],
         domain_size: tuple[float, float, float],
         porosity: float,
-        show: bool,
-        viz_filename: str,
         figsize=(10, 8),
     ) -> plt.Figure:
         """
@@ -96,19 +78,13 @@ class Visualizer:
         Porosity: float
             Porosity of the structure. By default None
 
-        show : bool
-            Whether to show the plot. By default False
-
-        save_path : str
-            Path to save the figure (if None, figure is not saved). By default None
-
         figsize : tuple
             Figure size (width, height). By default (10,8)
 
         Returns:
         --------
-        fig : matplotlib figure
-            The figure object
+        fig: plt.Figure
+            Figure to be saved
         """
 
         # Initialize the figure
@@ -178,15 +154,6 @@ class Visualizer:
         # Adjust tight layout
         plt.tight_layout()
 
-        # Save figure if specified
-        if viz_filename:
-            plt.savefig(viz_filename, dpi=300, bbox_inches="tight")
-            logging.info(f"Figure saved to {viz_filename}")
-
-        # Show figure if specified
-        if show:
-            plt.show()
-
         return fig
 
     def _plot_sphere_packing_2d(
@@ -195,8 +162,6 @@ class Visualizer:
         radii: list[float],
         domain_size: tuple[float, float],
         porosity: float,
-        show: bool,
-        viz_filename: str,
         figsize=(10, 8),
     ) -> plt.Figure:
         """
@@ -216,19 +181,13 @@ class Visualizer:
         Porosity: float
             Porosity of the structure. By default None
 
-        show : bool
-            Whether to show the plot. By default False
-
-        save_path : str
-            Path to save the figure (if None, figure is not saved). By default None
-
         figsize : tuple
             Figure size (width, height). By default (10,8)
 
         Returns:
         --------
-        fig : matplotlib figure
-            The figure object
+        fig: plt.Figure
+            Figure to be saved
         """
 
         # Initialize
@@ -288,15 +247,6 @@ class Visualizer:
         # Adjust tight layout
         plt.tight_layout()
 
-        # Save figure if specified
-        if viz_filename:
-            plt.savefig(viz_filename, dpi=300, bbox_inches="tight")
-            logging.info(f"Sphere packing visualization saved to {viz_filename}")
-
-        # Show figure if specified
-        if show:
-            plt.show()
-
         return fig
 
     def plot_size_distribution(
@@ -304,9 +254,6 @@ class Visualizer:
         radii: list[float],
         bins=20,
         figsize=(10, 6),
-        show=False,
-        directory=".",
-        filename=None,
     ) -> plt.Figure:
         """
         Plot size distribution histogram.
@@ -322,26 +269,11 @@ class Visualizer:
         figsize : tuple
             Figure size (width, height)
 
-        show : bool
-            Whether to show the plot
-
-        directory: str
-            Output directory
-
-        filename : str
-            Filename of the figure (if None, figure is not saved)
-
         Returns:
         --------
-        fig : matplotlib figure
-            The figure object
+        fig: plt.Figure
+            Figure to be saved
         """
-
-        # Make filename path
-        if filename is not None:
-            viz_filename = os.path.join(directory, filename + "_size_distribution.png")
-        else:
-            viz_filename = None
 
         # Initialize figure
         fig, ax = plt.subplots(figsize=figsize)
@@ -398,13 +330,140 @@ class Visualizer:
         # Adjust tight layout
         plt.tight_layout()
 
-        # Save figure if specified
-        if filename is not None:
-            plt.savefig(viz_filename, dpi=300, bbox_inches="tight")
-            logging.info(f"Size distribution visualization saved to {viz_filename}")
-
-        # Show figure if specified
-        if show:
-            plt.show()
-
         return fig
+
+    def checkdistribution(
+        self,
+        logger: logging.Logger,
+        radii: list[float],
+        size_distribution: dict,
+        porosity: float,
+        num_structures: int,
+        dim: int,
+    ) -> tuple[dict, plt.Figure]:
+        """
+        Check if radii distribution corresponds to the theoretical one.
+
+        Parameters:
+        -----------
+        logger: logging.Logger
+            Logger initialized in main.
+        radii: list[float]
+            List of all generated radii.
+        size_distribution: dict
+            Dictionary of the size distribution parameters.
+        porosity: float
+            Porosity of the sample.
+        num_samples: int
+            Number of samples used.
+        dim: int
+            Number of dimensions
+
+        Returns:
+        --------
+        metadata: dict
+            Dictionary of metadata
+        fig: plt.Figure
+            Figure to be saved
+        """
+        dist_type = size_distribution["type"]
+
+        hist, bin_edges = np.histogram(radii, bins=30, density=True)
+        bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
+        bin_width = bin_edges[1] - bin_edges[0]
+
+        # Normalization check
+        total_area_emp = np.sum(hist * bin_width)
+        logger.info(f"Total Area of Empirical Density: {total_area_emp}")
+
+        # Initialize variables
+        y_th = None
+        mse, r_squared = None, None
+
+        if dist_type == "lognormal":
+            mean, sigma = size_distribution["mean"], size_distribution["sigma"]
+            logger.info(f"Lognormal Distribution - Mean: {mean}, Sigma: {sigma}")
+
+            # Convert to lognormal parameters
+            sig = sigma
+            scale = np.exp(np.log(mean) - sig**2)
+
+            y_th = lognorm.pdf(bin_centers, s=sig, scale=scale)
+
+        elif dist_type == "normal":
+            mean, sigma = size_distribution["mean"], size_distribution["sigma"]
+            logger.info(f"Normal Distribution - Mean: {mean}, Sigma: {sigma}")
+
+            y_th = norm.pdf(bin_centers, loc=mean, scale=sigma)
+
+        elif dist_type == "uniform":
+            min_r, max_r = (
+                size_distribution["min_radius"],
+                size_distribution["max_radius"],
+            )
+            logger.info(f"Uniform Distribution - Min: {min_r}, Max: {max_r}")
+
+            y_th = uniform.pdf(bin_centers, loc=min_r, scale=max_r - min_r)
+
+        elif dist_type == "custom":
+            logger.warning(
+                "Cannot perform analysis on custom distribution. Skipping analysis."
+            )
+            # Create an empty dictionary for metadata
+            empty_metadata = {
+                "error": "Unknown distribution type",
+                "distribution_type": dist_type,
+            }
+            # Create an empty figure
+            empty_fig = plt.figure()
+            return empty_metadata, empty_fig
+
+        else:
+            logger.warning("Unknown distribution type. Skipping analysis.")
+            # Create an empty dictionary for metadata
+            empty_metadata = {
+                "error": "Unknown distribution type",
+                "distribution_type": dist_type,
+            }
+            # Create an empty figure
+            empty_fig = plt.figure()
+            return empty_metadata, empty_fig
+
+        # Normalization check for theoretical distribution
+        total_area_th = np.sum(y_th * bin_width)
+        logger.info(f"Total Area of Theoretical Density: {total_area_th}")
+
+        # Compute errors and quality metrics
+        mse = np.mean((hist - y_th) ** 2)
+        var_empirical = np.var(hist)
+        r_squared = 1 - mse / var_empirical if var_empirical > 0 else None
+
+        logger.info(f"R²: {r_squared}")
+
+        # Save metadata to JSON
+        metadata = {
+            "dimension": dim,
+            "size_distribution": size_distribution,
+            "porosity": porosity,
+            "num_structures": num_structures,
+            "r_squared": r_squared,
+        }
+
+        # Plot and save image
+        fig = plt.figure(figsize=(8, 6))
+        plt.hist(
+            radii,
+            bins=list(bin_edges),
+            density=True,
+            alpha=0.6,
+            color="g",
+            edgecolor="black",
+            label="Empirical",
+        )
+        plt.plot(bin_centers, y_th, "r--", label=f"Theoretical (R² = {r_squared:.4f})")
+        plt.title(f"Empirical vs Theoretical ({dist_type.capitalize()})")
+        plt.xlabel("Radius")
+        plt.ylabel("Density")
+        plt.legend()
+
+        return metadata, fig

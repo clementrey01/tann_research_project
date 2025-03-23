@@ -20,12 +20,13 @@ class VTKexporter:
 
     @staticmethod
     def export_vtk_structured(
+        logger: logging.Logger,
         filename: str,
         directory: str,
         material_data: np.ndarray,
         zone_data: np.ndarray,
         resolution: tuple[int, int] | tuple[int, int, int],
-    ) -> None:
+    ) -> tuple[str, str]:
         """
         Export structured grid to VTK format.
 
@@ -48,19 +49,22 @@ class VTKexporter:
         """
 
         # Export material ID data
-        material_filename = os.path.join(directory, filename + "_materialID.vtk")
+        material_filename = os.path.join(directory, "materialID.vtk")
         VTKexporter._export_vtk_amitex(
-            material_filename, material_data, "materialID", resolution
+            logger, material_filename, material_data, "materialID", resolution
         )
 
         # Export zone ID data
-        zone_filename = os.path.join(directory, filename + "_zoneID.vtk")
-        VTKexporter._export_vtk_amitex(zone_filename, zone_data, "zoneID", resolution)
+        zone_filename = os.path.join(directory, "zoneID.vtk")
+        VTKexporter._export_vtk_amitex(
+            logger, zone_filename, zone_data, "zoneID", resolution
+        )
 
-        logging.info(f"Successfully exported VTK files to {filename}.")
+        return material_filename, zone_filename
 
     @staticmethod
     def _export_vtk_amitex(
+        logger: logging.Logger,
         filename: str,
         field_data: np.ndarray,
         field_name: str,
@@ -103,10 +107,10 @@ class VTKexporter:
             # Check if IDs are consecutive
             expected_ids = np.arange(1, len(unique_ids) + 1)
             if not np.array_equal(unique_ids, expected_ids):
-                logging.warning(
+                logger.warning(
                     f"Material IDs should be consecutive from 1 to {len(unique_ids)}"
                 )
-                logging.warning(f"Found IDs: {unique_ids}")
+                logger.warning(f"Found IDs: {unique_ids}")
 
                 # Auto-fix material IDs
                 old_to_new = {old: new for old, new in zip(unique_ids, expected_ids)}
@@ -114,7 +118,7 @@ class VTKexporter:
                     if field_data.flat[i] != 0:  # Keep 0 as is
                         field_data.flat[i] = old_to_new[field_data.flat[i]]
 
-                logging.info("Material IDs have been renumbered to be consecutive")
+                logger.info("Material IDs have been renumbered to be consecutive")
 
         # Determine if the field is 2D or 3D
         is_3d = len(resolution) == 3
@@ -134,6 +138,7 @@ class VTKexporter:
 
         # Ensure field_data has correct shape
         if field_data.size != cell_count:
+            logger.critical("Field data size in the VTK file doesn't match cell count")
             raise ValueError(
                 f"Field data size ({field_data.size}) doesn't match cell count ({cell_count})"
             )
@@ -159,6 +164,7 @@ class VTKexporter:
         }
 
         if data_type not in type_map:
+            logger.critical("Unsupported data type for VTK file")
             raise ValueError(f"Unsupported data type: {data_type}")
 
         struct_format = ">" + type_map[data_type]  # '>' for big-endian
@@ -182,8 +188,6 @@ LOOKUP_TABLE default
             # Write binary data in big-endian format
             for value in field_data_flat:
                 f.write(struct.pack(struct_format, int(value)))
-
-        logging.info(f"Successfully exported AMITEX-compatible VTK file to {filename}.")
 
     @staticmethod
     def _export_vtk_field(
