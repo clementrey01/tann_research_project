@@ -223,7 +223,7 @@ class SpherePacking(BaseStructure):
                                 lambda pos: self._check_overlap(
                                     pos,
                                     radius,
-                                    spatial_tree,  # type : ignore
+                                    cast(KDTree, spatial_tree),
                                     centers,
                                     radii,
                                     max_radius,
