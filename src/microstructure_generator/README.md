@@ -81,7 +81,7 @@ The project can be run from the command line with various options:
 - `--save-dist`: Save distribution regression (default: disabled). Overridden by `--save-images`
 - `--save-logs`: Save logs file (default: disabled).
 - `--log-file`: Custom log filename (empty for auto-generated name).
-
+- `--output-r-squared`: prints the R² of the radii distribution,only activated if save-dist (default: disabled).
 - `--log-level`: Set the logging level (default: INFO).
 
 <p> <br> </p>

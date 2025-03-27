@@ -26,3 +26,6 @@ amitex_fftp/
 
 # Data folder
 data/
+
+# Simulation parameters
+simu_params/

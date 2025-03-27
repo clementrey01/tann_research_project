@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "notes/Feuille de route.md",
+                "file": "literature_notes/henkesThreedimensionalMicrostructureGeneration2022.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Feuille de route"
+              "title": "henkesThreedimensionalMicrostructureGeneration2022"
             }
           },
           {
@@ -41,16 +41,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "notes/Microstructure generator.md",
+                "file": "notes/image-analysis.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Microstructure generator"
+              "title": "image-analysis"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -207,30 +206,36 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "f918624939c83281",
+  "active": "15f64650aca30673",
   "lastOpenFiles": [
-    "Untitled.md",
-    "notes/Microstructure generator.md",
-    "notes/Feuille de route.md",
-    "notes/numerical_simulations.md",
-    "notes/image-analysis.md",
-    "literature_notes/robertsonLocalGlobalDecompositions2023.md",
     "literature_notes/generaleInverseStochasticMicrostructure2024.md",
+    "literature_notes/gaoUltraefficientReconstruction3D2021.md",
+    "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
+    "literature_notes/bargmannGeneration3DRepresentative2018.md",
+    "bibliography.bib",
+    "notes/Feuille de route.md",
+    "synchrotron bib/bib today/patterson2015.pdf",
+    "synchrotron bib/bib today/1-s2.0-S135964540600752X-main.pdf",
+    "synchrotron bib/bib today",
+    "synchrotron bib/wall_thickness.pdf",
+    "synchrotron bib/thickness_curvature.pdf",
+    "synchrotron bib/multiscale_analysis.pdf",
+    "synchrotron bib/morpholibj.pdf",
+    "synchrotron bib/in_situ_analysis.pdf",
+    "synchrotron bib/correlation_cell_wall.pdf",
+    "notes/image-analysis.md",
+    "notes/Microstructure generator.md",
+    "Untitled.md",
+    "notes/numerical_simulations.md",
+    "literature_notes/robertsonLocalGlobalDecompositions2023.md",
     "literature_notes/henkesThreedimensionalMicrostructureGeneration2022.md",
     "literature_notes/sahaPredictionLocalElastoplastic2024.md",
     "literature_notes/Untitled.md",
-    "literature_notes/gaoUltraefficientReconstruction3D2021.md",
     "Dataview.md",
     "zotero/literature_notes_template.md",
-    "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
-    "literature_notes/bargmannGeneration3DRepresentative2018.md",
-    "zotero/TANN project.json",
-    "bibliography.bib",
     "advanced-research-workflow.md",
     "literature_notes_template_2.md",
     "Swantje Bargmann.md",
-    "zotero/bibliography.bib",
-    "literature_notes",
     "Welcome.md"
   ]
 }

@@ -10,6 +10,7 @@ This programs generates microstructures with specified geometry and topology.
 import argparse
 import os
 from datetime import datetime
+import time
 
 from configuration.config import StructureParams
 from structures.sphere_packing import SpherePacking
@@ -75,6 +76,12 @@ def parse_arguments():
         help="Save distribution regression (default: disabled)",
     )
     io_group.add_argument(
+        "--output-r-squared",
+        action="store_true",
+        default=True,
+        help="Output r_squared to stdout for experiment tracking",
+    )
+    io_group.add_argument(
         "--save-logs",
         action="store_true",
         default=True,
@@ -131,12 +138,13 @@ def main():
     # Setup output directory
     dir_path = args.output_dir
     expanded_dir_path = os.path.expanduser(dir_path)
+    absolute_dir_path = os.path.abspath(expanded_dir_path)
 
     save_output = args.save_vtk or args.save_images
 
     # Setup logs file if requested
     if args.save_logs:
-        log_dir_path = os.path.join(expanded_dir_path, "logs")
+        log_dir_path = os.path.join(absolute_dir_path, "logs")
         os.makedirs(log_dir_path, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         log_file_path = f"{log_dir_path}/microstructure_gen_{timestamp}.log"
@@ -193,6 +201,7 @@ with domain size {params.domain_size}...",
         for struct in range(num_structures):
             log_spacer(logger, 2)
             log_progress(logger, struct + 1, num_structures, "Generating structure")
+            start_time = time.time()
 
             # Generate structure with detailed debug logging
             structure.generate(
@@ -212,6 +221,8 @@ with domain size {params.domain_size}...",
                 f"Generated {len(structure.centers)} spheres with porosity {structure.porosity:.3f}",
             )
             log_data(logger, f"Target porosity was {params.target_porosity:.3f}")
+            end_time = time.time()
+            log_data(logger, f"Elapsed time : {(end_time - start_time):.3f}")
             log_spacer(logger, 1)
 
             # Store radii
@@ -359,6 +370,10 @@ with domain size {params.domain_size}...",
                     dimension,
                 )
 
+                if args.output_r_squared:
+                    # Print the r_squared value to stdout
+                    print(f"r_squared: {metadata_dist['r_squared']}")
+
                 # Save files
                 if args.save_dist or args.save_images:
                     filename = f"{dimension}_{params.size_distribution['type']}_{params.target_porosity}"
@@ -398,6 +413,8 @@ with domain size {params.domain_size}...",
         logger.info(
             f"{LogColors.BRIGHT_GREEN}- Output directory: {output_directory}{LogColors.RESET}"
         )
+
+    # Send warnings if some outputs are missing
     log_spacer(logger, 1)
     if save_output and args.output_dir == ".":
         logger.warning(
@@ -421,6 +438,7 @@ Use -o or --output-dir to specify a directory."
             f"{LogColors.BRIGHT_CYAN}--all-outputs can be used to save and display everything"
         )
 
+    # Display log path
     if args.save_logs:
         logger.info(
             f"{LogColors.BRIGHT_YELLOW}Log saved to: {log_file_path}{LogColors.RESET}"

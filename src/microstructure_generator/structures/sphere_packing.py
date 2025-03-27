@@ -9,12 +9,9 @@ This module contains the SpherePacking class, which generates random sphere pack
 
 import numpy as np
 import logging
-import random
-from scipy.stats import lognorm
+import scipy.stats as stats
 from scipy.spatial import KDTree
-import multiprocessing
-from typing import cast, TypeVar
-from concurrent.futures import ThreadPoolExecutor
+from typing import TypeVar
 from .base_structure import BaseStructure
 
 KDTreeType = TypeVar("KDTreeType", bound=KDTree)
@@ -156,10 +153,6 @@ class SpherePacking(BaseStructure):
         # it's too fast to care about it
         np.random.shuffle(candidate_radii)
 
-        # Initialize spatial data structure for quick overlap checks
-        spatial_tree = None
-        max_concurrent_checks = multiprocessing.cpu_count()
-
         for radius in candidate_radii:
             # Calculate sphere volume
             sphere_volume = (
@@ -175,14 +168,6 @@ class SpherePacking(BaseStructure):
                     break
                 continue
 
-                # Rebuild spatial tree after relaxation
-                if len(centers) > 0:
-                    centers_array = np.array(centers)
-                    spatial_tree = KDTree(centers_array)
-                    centers = cast(list[list[float]], centers_array.tolist())
-                else:
-                    spatial_tree = None
-
             # Try to place the sphere using optimized approach
             placed = False
             attempts_left = max_attempts
@@ -193,87 +178,31 @@ class SpherePacking(BaseStructure):
                 attempts_left -= batch_attempts
 
                 # Generate random centers for this batch
-                batch_centers = np.array(
-                    [
-                        [
-                            random.uniform(
-                                radius + margin, self.domain_size[i] - (radius + margin)
-                            )
-                            for i in range(dim)
-                        ]
-                        for _ in range(batch_attempts)
-                    ]
+                batch_centers = self._generate_batch_centers(
+                    radius, batch_attempts, margin
                 )
 
-                # If we have existing spheres, use spatial tree for efficient overlap detection
-                if len(centers) > 0 and spatial_tree is None:
-                    # Build tree only once we have enough spheres
-                    centers_array = np.array(centers)
-                    spatial_tree = KDTree(centers_array)
-                    centers = cast(list[list[float]], centers_array.tolist())
+                # Check for overlaps
+                # Find first non-overlapping position
+                for position in batch_centers:
+                    # If overlap found, use the next one
+                    overlap = self.check_overlap(
+                        position, radius, centers, radii, max_radius, margin
+                    )
+                    if overlap:
+                        continue
 
-                # Check for overlaps in parallel
-                if spatial_tree is not None:
-                    # Use batch query to find any potential overlaps
-                    with ThreadPoolExecutor(
-                        max_workers=max_concurrent_checks
-                    ) as executor:
-                        overlap_results = list(
-                            executor.map(
-                                lambda pos: self._check_overlap(
-                                    pos,
-                                    radius,
-                                    cast(KDTree, spatial_tree),
-                                    centers,
-                                    radii,
-                                    max_radius,
-                                    margin,
-                                ),
-                                batch_centers,
-                            )
-                        )
+                    # Add the new position
+                    centers.append(position)
+                    radii.append(radius)
 
-                    # Find first non-overlapping position
-                    for i, (overlaps, position) in enumerate(
-                        zip(overlap_results, batch_centers)
-                    ):
-                        if not overlaps:
-                            # Add the new position
-                            centers.append(position)
-                            radii.append(radius)
-                            # Update the spatial tree with the new point
-                            spatial_tree = KDTree(centers)
-
-                            total_sphere_volume += sphere_volume
-                            placed = True
-                            break
-                else:
-                    # For the first few spheres, we don't need a spatial tree
-                    for position in batch_centers:
-                        overlap = False
-
-                        for i, center in enumerate(centers):
-                            dist = np.linalg.norm(position - center)
-                            if dist < radii[i] + radius + margin:
-                                overlap = True
-                                break
-
-                        if not overlap:
-                            # Add the new position
-                            centers.append(position)
-                            radii.append(radius)
-                            total_sphere_volume += sphere_volume
-                            placed = True
-                            break
+                    total_sphere_volume += sphere_volume
+                    placed = True
+                    break
 
             # If we couldn't place this radius, continue to the next one
             if not placed:
                 continue
-
-        # Apply one final relaxation
-        centers, radii = self._relax_packing(
-            centers, radii, max_radius, margin, dim, move_factor
-        )
 
         # Update class attributes
         self.centers = np.array(centers)
@@ -402,7 +331,7 @@ class SpherePacking(BaseStructure):
             sig = sigma
             scale = np.exp(np.log(mean) - sig**2)  # Scale parameter to get desired mean
             candidate_radii = np.atleast_1d(
-                lognorm.rvs(sig, scale=scale, size=num_estimate)
+                stats.lognorm.rvs(sig, scale=scale, size=num_estimate)
             ).astype(float)
 
             # Filter radii within bounds
@@ -423,13 +352,15 @@ class SpherePacking(BaseStructure):
                 else int(target_sphere_volume / (np.pi * mean**2) * 2)
             )
 
-            # Generate from normal distribution
-            candidate_radii = np.random.normal(mean, sigma, num_estimate)
+            # Generate from truncated normal distribution to avoid negative values
+            # normalized bounds
+            a = (min_r - mean) / sigma
+            b = (max_r - mean) / sigma
+            candidate_radii = np.atleast_1d(
+                stats.truncnorm.rvs(a, b, loc=mean, scale=sigma, size=num_estimate)
+            ).astype(float)
 
             # Filter radii within bounds
-            candidate_radii = candidate_radii[
-                (candidate_radii >= min_r) & (candidate_radii <= max_r)
-            ]
 
         elif dist_type == "uniform":
             min_r = size_distribution["min_radius"]
@@ -443,7 +374,10 @@ class SpherePacking(BaseStructure):
             )
 
             # Generate from uniform distribution
-            candidate_radii = np.random.uniform(min_r, max_r, num_estimate)
+            # candidate_radii = rng.uniform(min_r, max_r, num_estimate)
+            candidate_radii = np.atleast_1d(
+                stats.uniform.rvs(loc=min_r, scale=max_r - min_r, size=num_estimate)
+            ).astype(float)
 
         elif dist_type == "custom":
             # Custom radius values and their probabilities
@@ -474,167 +408,91 @@ class SpherePacking(BaseStructure):
 
         return candidate_radii
 
-    def _check_overlap(
-        self,
+    def _generate_batch_centers(
+        self, radius: float, batch_size: int, margin: float
+    ) -> np.ndarray:
+        """
+        Generate batch of random sphere centers
+
+        Parameters:
+        -----------
+        radius : float
+            Radius of spheres to place
+        batch_size : int
+            Number of center positions to generate
+        margin : float
+            Safety margin from domain edges
+
+        Returns:
+        --------
+        np.ndarray
+            Batch of randomly generated center positions
+        """
+        domain_size_array = np.array(self.domain_size)
+        return np.random.uniform(
+            low=radius + margin,
+            high=domain_size_array - (radius + margin),
+            size=(batch_size, len(domain_size_array)),
+        )
+
+    @staticmethod
+    def check_overlap(
         position: np.ndarray,
         radius: float,
-        spatial_tree: KDTree,
         centers: list[list[float]],
         radii: list[float],
         max_radius: float,
         margin: float,
     ) -> bool:
         """
-        Check if a sphere overlaps with existing spheres using spatial tree.
+        Overlap check of spheres
 
         Parameters:
         -----------
-        position: numpy.ndarray
-            Center position of the sphere to check.
-
+        position: np.ndarray
+            Center position of the sphere to check
         radius: float
-            Radius of the sphere to check.
-
-        spatial_tree: scipy.spatial.KDTree
-            KD-tree of existing sphere centers.
-
+            Radius of the sphere to check
         centers: list[list[float]]
-            List of existing center positions.
-
+            List of existing center positions
         radii: list[float]
-            List of existing sphere radii.
-
+            List of existing sphere radii
         max_radius: float
-            Maximum radius of the distribution.
-
+            Maximum radius of the distribution
         margin: float
-            Extra margin to prevent touching.
+            Extra margin to prevent touching
 
         Returns:
         --------
         bool
-            True if overlap exists, False otherwise.
+            Whether the new sphere overlaps with existing spheres
         """
 
-        # Query the tree for potential overlaps - only check spheres within possible overlap distance
-        query_radius = radius + max_radius + margin
+        # Convert to numpy arrays if they're lists
+        if (
+            isinstance(centers, list)
+            or isinstance(radii, list)
+            or isinstance(position, list)
+        ):
+            position_array = np.array(position)
+            centers_array = (
+                np.array(centers) if centers else np.empty((0, len(position)))
+            )
+            radii_array = np.array(radii) if radii else np.empty(0)
+        else:
+            centers_array = centers
+            radii_array = radii
 
-        # Find all points within query radius
-        indices = spatial_tree.query_ball_point(position, query_radius)
+        # Handle empty centers case
+        if len(centers_array) == 0:
+            return False
 
-        # Check each potential overlap
-        for idx in indices:
-            dist = np.linalg.norm(position - centers[idx])
-            if dist < radius + radii[idx] + margin:
-                return True
+        # Compute distances to all existing centers
+        distances = np.linalg.norm(centers_array - position_array, axis=1)
 
-        return False
-
-    def _relax_packing(
-        self,
-        centers: list[list[float]],
-        radii: list[float],
-        kd_radius: float,
-        margin: float,
-        dim: int,
-        move_factor: float,
-        iterations=3,
-    ) -> tuple[list[list[float]], list[float]]:
-        """
-        Apply relaxation to improve sphere packing.
-
-        Parameters:
-        -----------
-        centers: list[list[float]]
-            Array of sphere centers.
-
-        radii: list[float]
-            Array of sphere radii.
-
-        kd_radius: float
-            Radius of the KDTree ball.
-
-        margin: float
-            Safety margin.
-
-        dim: int
-            Dimension of the problem.
-
-        move_factor: float
-            'Rigidity' of the spring, how much to move spheres.
-
-        iterations: int
-            Number of relaxation iterations. 3 by default.
-
-        Returns:
-        --------
-        Updated centers and radii.
-        """
-
-        centers_array = np.array(centers)
-        radii_array = np.array(radii)
-
-        for _ in range(iterations):
-            tree = KDTree(centers_array)
-
-            # For each sphere, find overlaps and calculate repulsion forces
-            new_centers = centers_array.copy()
-
-            for i, (center, radius) in enumerate(zip(centers_array, radii_array)):
-                # Get all potential overlaps
-                query_radius = radius + kd_radius + margin
-                indices = tree.query_ball_point(center, query_radius)
-
-                # Remove self from indices
-                indices = [idx for idx in indices if idx != i]
-
-                if not indices:
-                    continue
-
-                # Calculate repulsion forces
-                forces = np.zeros(dim)
-                for idx in indices:
-                    other_center = centers_array[idx]
-                    other_radius = radii_array[idx]
-
-                    # Vector from other sphere to this one
-                    direction = center - other_center
-                    distance = np.linalg.norm(direction)
-
-                    # Check for overlap
-                    min_distance = radius + other_radius + margin
-                    if distance < min_distance:
-                        # Normalize direction and calculate force
-                        if distance > 0:  # Avoid division by zero
-                            direction = direction / distance
-                        else:
-                            # If centers are identical, move in random direction
-                            direction = np.random.uniform(-1, 1, dim)
-                            direction = direction / np.linalg.norm(direction)
-
-                        # Force proportional to overlap
-                        force = direction * (min_distance - distance) * move_factor
-                        forces += force
-
-                # Apply forces to move sphere
-                new_position = center + forces
-
-                # Keep within bounds
-                for j in range(dim):
-                    new_position[j] = max(
-                        radius + margin,
-                        min(self.domain_size[j] - (radius + margin), new_position[j]),
-                    )
-
-                new_centers[i] = new_position
-
-            # Update centers
-            centers_array = new_centers
-
-            centers = list(centers_array)
-            radii = list(radii_array)
-
-        return centers, radii
+        # Check overlap condition
+        overlap_mask = distances < (radius + radii_array + margin)
+        return bool(np.any(overlap_mask))
 
     def visualize(self) -> dict:
         """
@@ -662,3 +520,109 @@ class SpherePacking(BaseStructure):
             "is_3d": self.is_3d,
             "porosity": self.porosity,
         }
+
+    # def _relax_packing(
+    #     self,
+    #     centers: list[list[float]],
+    #     radii: list[float],
+    #     kd_radius: float,
+    #     margin: float,
+    #     dim: int,
+    #     move_factor: float,
+    #     iterations=3,
+    # ) -> tuple[list[list[float]], list[float]]:
+    #     """
+    #     Apply relaxation to improve sphere packing.
+
+    #     Parameters:
+    #     -----------
+    #     centers: list[list[float]]
+    #         Array of sphere centers.
+
+    #     radii: list[float]
+    #         Array of sphere radii.
+
+    #     kd_radius: float
+    #         Radius of the KDTree ball.
+
+    #     margin: float
+    #         Safety margin.
+
+    #     dim: int
+    #         Dimension of the problem.
+
+    #     move_factor: float
+    #         'Rigidity' of the spring, how much to move spheres.
+
+    #     iterations: int
+    #         Number of relaxation iterations. 3 by default.
+
+    #     Returns:
+    #     --------
+    #     Updated centers and radii.
+    #     """
+
+    #     centers_array = np.array(centers)
+    #     radii_array = np.array(radii)
+
+    #     for _ in range(iterations):
+    #         tree = KDTree(centers_array)
+
+    #         # For each sphere, find overlaps and calculate repulsion forces
+    #         new_centers = centers_array.copy()
+
+    #         for i, (center, radius) in enumerate(zip(centers_array, radii_array)):
+    #             # Get all potential overlaps
+    #             query_radius = radius + kd_radius + margin
+    #             indices = tree.query_ball_point(center, query_radius)
+
+    #             # Remove self from indices
+    #             indices = [idx for idx in indices if idx != i]
+
+    #             if not indices:
+    #                 continue
+
+    #             # Calculate repulsion forces
+    #             forces = np.zeros(dim)
+    #             for idx in indices:
+    #                 other_center = centers_array[idx]
+    #                 other_radius = radii_array[idx]
+
+    #                 # Vector from other sphere to this one
+    #                 direction = center - other_center
+    #                 distance = np.linalg.norm(direction)
+
+    #                 # Check for overlap
+    #                 min_distance = radius + other_radius + margin
+    #                 if distance < min_distance:
+    #                     # Normalize direction and calculate force
+    #                     if distance > 0:  # Avoid division by zero
+    #                         direction = direction / distance
+    #                     else:
+    #                         # If centers are identical, move in random direction
+    #                         direction = np.random.uniform(-1, 1, dim)
+    #                         direction = direction / np.linalg.norm(direction)
+
+    #                     # Force proportional to overlap
+    #                     force = direction * (min_distance - distance) * move_factor
+    #                     forces += force
+
+    #             # Apply forces to move sphere
+    #             new_position = center + forces
+
+    #             # Keep within bounds
+    #             for j in range(dim):
+    #                 new_position[j] = max(
+    #                     radius + margin,
+    #                     min(self.domain_size[j] - (radius + margin), new_position[j]),
+    #                 )
+
+    #             new_centers[i] = new_position
+
+    #         # Update centers
+    #         centers_array = new_centers
+
+    #         centers = list(centers_array)
+    #         radii = list(radii_array)
+
+    #     return centers, radii

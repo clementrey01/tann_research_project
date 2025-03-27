@@ -1,0 +1,11 @@
+{
+    "dimension": "2d",
+    "size_distribution": {
+        "type": "uniform",
+        "min_radius": 0.005,
+        "max_radius": 0.1
+    },
+    "porosity": 0.3,
+    "num_structures": 2000,
+    "r_squared": -1.7184874327336175e-05
+}

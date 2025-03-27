@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize
 from matplotlib.patches import Circle
-from scipy.stats import lognorm, norm, uniform
+from scipy.stats import lognorm, truncnorm, uniform
 
 
 class Visualizer:
@@ -368,12 +368,12 @@ class Visualizer:
         """
         dist_type = size_distribution["type"]
 
-        hist, bin_edges = np.histogram(radii, bins=30, density=True)
+        hist, bin_edges = np.histogram(radii, bins="auto", density=True)
         bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
-        bin_width = bin_edges[1] - bin_edges[0]
 
         # Normalization check
-        total_area_emp = np.sum(hist * bin_width)
+        # total_area_emp = np.sum(hist * bin_width)
+        total_area_emp = np.trapz(hist, bin_centers)
         logger.info(f"Total Area of Empirical Density: {total_area_emp}")
 
         # Initialize variables
@@ -392,9 +392,16 @@ class Visualizer:
 
         elif dist_type == "normal":
             mean, sigma = size_distribution["mean"], size_distribution["sigma"]
+            min_r, max_r = (
+                size_distribution["min_radius"],
+                size_distribution["max_radius"],
+            )
             logger.info(f"Normal Distribution - Mean: {mean}, Sigma: {sigma}")
 
-            y_th = norm.pdf(bin_centers, loc=mean, scale=sigma)
+            a = (min_r - mean) / sigma
+            b = (max_r - mean) / sigma
+            logger.info(f"a : {a} ; b : {b}")
+            y_th = truncnorm.pdf(bin_centers, a, b, loc=mean, scale=sigma)
 
         elif dist_type == "uniform":
             min_r, max_r = (
@@ -430,8 +437,9 @@ class Visualizer:
             return empty_metadata, empty_fig
 
         # Normalization check for theoretical distribution
-        total_area_th = np.sum(y_th * bin_width)
+        total_area_th = np.trapz(y_th, bin_centers)
         logger.info(f"Total Area of Theoretical Density: {total_area_th}")
+        y_th *= total_area_emp / total_area_th
 
         # Compute errors and quality metrics
         mse = np.mean((hist - y_th) ** 2)

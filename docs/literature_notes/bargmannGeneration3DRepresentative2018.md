@@ -60,7 +60,7 @@ Authors: " Bargmann Swantje , Klusemann Benjamin , Markmann Jürgen , Schnabel J
 >.
 > 
 # Notes
->.
+>.DIGIMAT is a commercial modeling platform for non-linear multiscale material and structural modeling problems. The finite element toolbox offers the possibility to create realistic RVEs for different inclusion shapes and material properties. Examples include the generation of RVEs with randomly distributed spherical inclusions
 
 
 # Annotations%% begin annotations %%

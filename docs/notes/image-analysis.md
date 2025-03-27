@@ -19,24 +19,6 @@ There are several keypoints which have to be addressed :
 
 This is based on  [@eisenhardtSurrogateMaterialMicrostructure]  with other references, namely  [@torquatoRandomHeterogeneousMaterials2002b]. 
 
-## Bibliography
-
-- Overview : 14, 15, 16
-- Packing-based : 17
-- GRF : 14, 18
-- energy minimization : 19, 20, 5
-- packing + GRF : 21, 22
-- Deep Learning : 23, 24
-- Efficient global optimization : 25
-- Surrogate microstructure : 21, 26
-- Details of GRF generation : 33, 26, 24
-- Range of descriptors : 16, 14, 35, 36
-- two point correlation : 14
-- linear path : 14, 37
-- algorithms : 38
-- solidity : 35
-- implementation of algorithm using EGO : 39    
-
 ## Extract meaningful data from real-world
 
 To be continued

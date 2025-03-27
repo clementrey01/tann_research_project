@@ -1,0 +1,737 @@
+{
+  "lognormal": [
+    {
+      "experiment_id": 1,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.9988372872401958
+    },
+    {
+      "experiment_id": 2,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9994409618591941
+    },
+    {
+      "experiment_id": 3,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.9993919624299872
+    },
+    {
+      "experiment_id": 4,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.9960943124373022
+    },
+    {
+      "experiment_id": 5,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.997367828030253
+    },
+    {
+      "experiment_id": 6,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.9982223407725912
+    },
+    {
+      "experiment_id": 7,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9947423833851794
+    },
+    {
+      "experiment_id": 8,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.9967712309633083
+    },
+    {
+      "experiment_id": 9,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.9930828081597891
+    },
+    {
+      "experiment_id": 10,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.9996439035149367
+    },
+    {
+      "experiment_id": 11,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9994548466838629
+    },
+    {
+      "experiment_id": 12,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.9995354283389155
+    },
+    {
+      "experiment_id": 13,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.9982118493066966
+    },
+    {
+      "experiment_id": 14,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.9983322083436741
+    },
+    {
+      "experiment_id": 15,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.9984043322369248
+    },
+    {
+      "experiment_id": 16,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9925020943121328
+    },
+    {
+      "experiment_id": 17,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.9958174135895829
+    },
+    {
+      "experiment_id": 18,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.9951586265356431
+    },
+    {
+      "experiment_id": 19,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.9996291964195974
+    },
+    {
+      "experiment_id": 20,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9997049935941074
+    },
+    {
+      "experiment_id": 21,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.999611440267854
+    },
+    {
+      "experiment_id": 22,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.9984246838517774
+    },
+    {
+      "experiment_id": 23,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.9988639103329615
+    },
+    {
+      "experiment_id": 24,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.9989394303504353
+    },
+    {
+      "experiment_id": 25,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9953925879457185
+    },
+    {
+      "experiment_id": 26,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.996194274063171
+    },
+    {
+      "experiment_id": 27,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.9983038437214924
+    }
+  ],
+  "normal": [
+    {
+      "experiment_id": 28,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.9992910049226554
+    },
+    {
+      "experiment_id": 29,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9968557016969848
+    },
+    {
+      "experiment_id": 30,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.9234282653488265
+    },
+    {
+      "experiment_id": 31,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.9963826612061033
+    },
+    {
+      "experiment_id": 32,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.9709533948839474
+    },
+    {
+      "experiment_id": 33,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.7287050703424822
+    },
+    {
+      "experiment_id": 34,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9871223380527541
+    },
+    {
+      "experiment_id": 35,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.9190678332457851
+    },
+    {
+      "experiment_id": 36,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.26418095437457645
+    },
+    {
+      "experiment_id": 37,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.999555003694453
+    },
+    {
+      "experiment_id": 38,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9987146773672364
+    },
+    {
+      "experiment_id": 39,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.9733005100680772
+    },
+    {
+      "experiment_id": 40,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.997860139947391
+    },
+    {
+      "experiment_id": 41,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.9925268733369432
+    },
+    {
+      "experiment_id": 42,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.8499971612918467
+    },
+    {
+      "experiment_id": 43,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9964733085293592
+    },
+    {
+      "experiment_id": 44,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.9754369414536221
+    },
+    {
+      "experiment_id": 45,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.5583155880795373
+    },
+    {
+      "experiment_id": 46,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.005,
+      "r_squared": 0.9996227792339969
+    },
+    {
+      "experiment_id": 47,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.02,
+      "r_squared": 0.9991584350979459
+    },
+    {
+      "experiment_id": 48,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.02,
+      "sigma": 0.05,
+      "r_squared": 0.9816562728283903
+    },
+    {
+      "experiment_id": 49,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.005,
+      "r_squared": 0.998805427786988
+    },
+    {
+      "experiment_id": 50,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.02,
+      "r_squared": 0.9969609913954486
+    },
+    {
+      "experiment_id": 51,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.05,
+      "sigma": 0.05,
+      "r_squared": 0.91015108936393
+    },
+    {
+      "experiment_id": 52,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.005,
+      "r_squared": 0.9955581174110888
+    },
+    {
+      "experiment_id": 53,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.02,
+      "r_squared": 0.9815947267529749
+    },
+    {
+      "experiment_id": 54,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "mean": 0.1,
+      "sigma": 0.05,
+      "r_squared": 0.698499269741542
+    }
+  ],
+  "uniform": [
+    {
+      "experiment_id": 55,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.005,
+      "max_radius": 0.06,
+      "r_squared": -8.188697372002451e-05
+    },
+    {
+      "experiment_id": 56,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.005,
+      "max_radius": 0.1,
+      "r_squared": -8.794207906692719e-05
+    },
+    {
+      "experiment_id": 57,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.005,
+      "max_radius": 0.15,
+      "r_squared": -4.3599677007621906e-05
+    },
+    {
+      "experiment_id": 58,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.02,
+      "max_radius": 0.06,
+      "r_squared": -0.00011503475760910042
+    },
+    {
+      "experiment_id": 59,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.02,
+      "max_radius": 0.1,
+      "r_squared": -3.825298612314398e-06
+    },
+    {
+      "experiment_id": 60,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.02,
+      "max_radius": 0.15,
+      "r_squared": -0.0002065754355604632
+    },
+    {
+      "experiment_id": 61,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.05,
+      "max_radius": 0.06,
+      "r_squared": -0.000737252681447087
+    },
+    {
+      "experiment_id": 62,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.05,
+      "max_radius": 0.1,
+      "r_squared": -0.0009812962768449562
+    },
+    {
+      "experiment_id": 63,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.1,
+      "min_radius": 0.05,
+      "max_radius": 0.15,
+      "r_squared": -0.0010925873197273894
+    },
+    {
+      "experiment_id": 64,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.005,
+      "max_radius": 0.06,
+      "r_squared": -0.0002471091352247434
+    },
+    {
+      "experiment_id": 65,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.005,
+      "max_radius": 0.1,
+      "r_squared": -3.16035661060976e-05
+    },
+    {
+      "experiment_id": 66,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.005,
+      "max_radius": 0.15,
+      "r_squared": -4.585119994016118e-05
+    },
+    {
+      "experiment_id": 67,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.02,
+      "max_radius": 0.06,
+      "r_squared": -2.6759384010199838e-05
+    },
+    {
+      "experiment_id": 68,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.02,
+      "max_radius": 0.1,
+      "r_squared": -2.0798932730103914e-05
+    },
+    {
+      "experiment_id": 69,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.02,
+      "max_radius": 0.15,
+      "r_squared": -0.0001385997294200969
+    },
+    {
+      "experiment_id": 70,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.05,
+      "max_radius": 0.06,
+      "r_squared": -0.0004661023598249159
+    },
+    {
+      "experiment_id": 71,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.05,
+      "max_radius": 0.1,
+      "r_squared": -0.0004968998214982534
+    },
+    {
+      "experiment_id": 72,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.2,
+      "min_radius": 0.05,
+      "max_radius": 0.15,
+      "r_squared": -0.0013735742761573633
+    },
+    {
+      "experiment_id": 73,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.005,
+      "max_radius": 0.06,
+      "r_squared": -7.266128127225713e-05
+    },
+    {
+      "experiment_id": 74,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.005,
+      "max_radius": 0.1,
+      "r_squared": -1.7184874327336175e-05
+    },
+    {
+      "experiment_id": 75,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.005,
+      "max_radius": 0.15,
+      "r_squared": -1.1514377566967937e-06
+    },
+    {
+      "experiment_id": 76,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.02,
+      "max_radius": 0.06,
+      "r_squared": -0.0005871371448824547
+    },
+    {
+      "experiment_id": 77,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.02,
+      "max_radius": 0.1,
+      "r_squared": -2.4896232762028347e-06
+    },
+    {
+      "experiment_id": 78,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.02,
+      "max_radius": 0.15,
+      "r_squared": -1.0759833626972082e-05
+    },
+    {
+      "experiment_id": 79,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.05,
+      "max_radius": 0.06,
+      "r_squared": -4.62629487036903e-05
+    },
+    {
+      "experiment_id": 80,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.05,
+      "max_radius": 0.1,
+      "r_squared": -0.0010660869020995278
+    },
+    {
+      "experiment_id": 81,
+      "number_of_generations": 2000,
+      "is_3d": false,
+      "porosity": 0.3,
+      "min_radius": 0.05,
+      "max_radius": 0.15,
+      "r_squared": -0.0019937424772433765
+    }
+  ]
+}
