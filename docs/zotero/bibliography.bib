@@ -1,3 +1,37 @@
+@article{abueiddaDeepOKANDeepOperator2025,
+  title = {{{DeepOKAN}}: {{Deep}} Operator Network Based on {{Kolmogorov Arnold}} Networks for Mechanics Problems},
+  shorttitle = {{{DeepOKAN}}},
+  author = {Abueidda, Diab W. and Pantidis, Panos and Mobasher, Mostafa E.},
+  year = {2025},
+  month = mar,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {436},
+  pages = {117699},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2024.117699},
+  urldate = {2025-03-31},
+  abstract = {The modern digital engineering design often requires costly repeated simulations for different scenarios. The prediction capability of neural networks (NNs) makes them suitable surrogates for providing design insights. However, only a few NNs can efficiently handle complex engineering scenario predictions. We introduce a new version of the neural operators called DeepOKAN, which utilizes Kolmogorov Arnold networks (KANs) rather than the conventional neural network architectures. Our DeepOKAN uses Gaussian radial basis functions (RBFs) rather than the B-splines. RBFs offer good approximation properties and are typically computationally fast. The KAN architecture, combined with RBFs, allows DeepOKANs to represent better intricate relationships between input parameters and output fields, resulting in more accurate predictions across various mechanics problems. Specifically, we evaluate DeepOKAN's performance on several mechanics problems, including 1D sinusoidal waves, 2D orthotropic elasticity, and transient Poisson's problem, consistently achieving lower training losses and more accurate predictions compared to traditional DeepONets. This approach should pave the way for further improving the performance of neural operators.},
+  keywords = {Computational solid mechanics,Deep operator networks,Gaussian radial basis functions,Neural networks,Orthotropic elasticity,Transient analysis},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/Y2J4NHLS/Abueidda et al. - 2025 - DeepOKAN Deep operator network based on Kolmogorov Arnold networks for mechanics problems.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/SHA6WPTS/S0045782524009538.html}
+}
+
+@article{afzalaghaeiFKANFractionalKolmogorov2025,
+  title = {{{fKAN}}: {{Fractional Kolmogorov}}--{{Arnold Networks}} with Trainable {{Jacobi}} Basis Functions},
+  shorttitle = {{{fKAN}}},
+  author = {Afzal Aghaei, Alireza},
+  year = {2025},
+  month = mar,
+  journal = {Neurocomputing},
+  volume = {623},
+  pages = {129414},
+  issn = {0925-2312},
+  doi = {10.1016/j.neucom.2025.129414},
+  urldate = {2025-04-01},
+  abstract = {Recent advancements in neural network design have given rise to the development of Kolmogorov--Arnold Networks (KANs), which enhance interpretability and precision of these systems. This paper presents the Fractional Kolmogorov--Arnold Network (fKAN), a novel neural network architecture that incorporates the distinctive attributes of KANs with a trainable adaptive fractional-orthogonal Jacobi function as its basis function. By leveraging the unique mathematical properties of fractional Jacobi functions, including simple derivative formulas, non-polynomial behavior, and activity for both positive and negative input values, this approach ensures efficient learning and enhanced accuracy. The proposed architecture is evaluated across a range of tasks in deep learning and physics-informed deep learning. Precision is tested on synthetic regression data, image classification, transfer learning, image denoising, and sentiment analysis. Additionally, the performance is measured on various differential equations, including ordinary, partial, and fractional delay differential equations. The results demonstrate that integrating fractional Jacobi functions into KANs significantly improves training speed and performance across diverse fields and applications.},
+  keywords = {Activation functions,Jacobi polynomials,Kolmogorov-Arnold Networks,Physics-informed deep learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/FFFUJYCN/S0925231225000864.html}
+}
+
 @article{bargmannGeneration3DRepresentative2018,
   title = {Generation of {{3D}} Representative Volume Elements for Heterogeneous Materials: {{A}} Review},
   shorttitle = {Generation of {{3D}} Representative Volume Elements for Heterogeneous Materials},
@@ -49,6 +83,24 @@
   abstract = {The numerical modeling of thin shell structures is a challenge, which has been met by a variety of finite element method (FEM) and other formulations---many of which give rise to new challenges, from complex implementations to artificial locking. As a potential alternative, we use machine learning and present a Physics-Informed Neural Network (PINN) to predict the small-strain response of arbitrarily curved shells. To this end, the shell midsurface is described by a chart, from which the mechanical fields are derived in a curvilinear coordinate frame by adopting Naghdi's shell theory. Unlike in typical PINN applications, the corresponding strong or weak form must therefore be solved in a non-Euclidean domain. We investigate the performance of the proposed PINN in three distinct scenarios, including the well-known Scordelis--Lo roof setting widely used to test FEM shell elements against locking. Results show that the PINN can accurately identify the solution field in all three benchmarks if the equations are presented in their weak form, while it may fail to do so when using the strong form. In the small-thickness limit, where classical methods are susceptible to locking, training time notably increases as the differences in scaling of the membrane, shear, and bending energies lead to adverse numerical stiffness in the gradient flow dynamics. Nevertheless, the PINN can accurately match the ground truth and performs well in the Scordelis--Lo roof benchmark, highlighting its potential for a drastically simplified alternative to designing locking-free shell FEM formulations.},
   keywords = {Finite Element Method,Machine learning,Shell theory,Structural mechanics},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/GLNUVNJF/Bastek et Kochmann - 2023 - Physics-Informed Neural Networks for shell structures.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/NYIMD8Z6/S0997753822002790.html}
+}
+
+@misc{bozorgaslWavKANWaveletKolmogorovArnold2024,
+  title = {Wav-{{KAN}}: {{Wavelet Kolmogorov-Arnold Networks}}},
+  shorttitle = {Wav-{{KAN}}},
+  author = {Bozorgasl, Zavareh and Chen, Hao},
+  year = {2024},
+  month = may,
+  number = {arXiv:2405.12832},
+  eprint = {2405.12832},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2405.12832},
+  urldate = {2025-04-01},
+  abstract = {In this paper, we introduce Wav-KAN, an innovative neural network architecture that leverages the Wavelet Kolmogorov-Arnold Networks (Wav-KAN) framework to enhance interpretability and performance. Traditional multilayer perceptrons (MLPs) and even recent advancements like Spl-KAN face challenges related to interpretability, training speed, robustness, computational efficiency, and performance. Wav-KAN addresses these limitations by incorporating wavelet functions into the Kolmogorov-Arnold network structure, enabling the network to capture both high-frequency and low-frequency components of the input data efficiently. Wavelet-based approximations employ orthogonal or semi-orthogonal basis and maintain a balance between accurately representing the underlying data structure and avoiding overfitting to the noise. While continuous wavelet transform (CWT) has a lot of potentials, we also employed discrete wavelet transform (DWT) for multiresolution analysis, which obviated the need for recalculation of the previous steps in finding the details. Analogous to how water conforms to the shape of its container, Wav-KAN adapts to the data structure, resulting in enhanced accuracy, faster training speeds, and increased robustness compared to Spl-KAN and MLPs. Our results highlight the potential of Wav-KAN as a powerful tool for developing interpretable and high-performance neural networks, with applications spanning various fields. This work sets the stage for further exploration and implementation of Wav-KAN in frameworks such as PyTorch and TensorFlow, aiming to make wavelets in KAN as widespread as activation functions like ReLU and sigmoid in universal approximation theory (UAT). The codes to replicate the simulations are available at https://github.com/zavareh1/Wav-KAN.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Computer Science - Machine Learning,Electrical Engineering and Systems Science - Signal Processing,Statistics - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/XJW7STXH/Bozorgasl et Chen - 2024 - Wav-KAN Wavelet Kolmogorov-Arnold Networks.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/CNPENCTV/2405.html}
 }
 
 @article{brodnikPerspectiveMachineLearning2023,
@@ -115,6 +167,43 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/8GHDVLGS/Chen et al. - 2018 - An approach for characterising cellular polymeric foam structures using computed tomography.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/YJNQTJZD/An-approach-for-characterising-cellular-polymeric.html}
 }
 
+@article{cuomoScientificMachineLearning2022,
+  title = {Scientific {{Machine Learning Through Physics}}--{{Informed Neural Networks}}: {{Where}} We Are and {{What}}'s {{Next}}},
+  shorttitle = {Scientific {{Machine Learning Through Physics}}--{{Informed Neural Networks}}},
+  author = {Cuomo, Salvatore and Di Cola, Vincenzo Schiano and Giampaolo, Fabio and Rozza, Gianluigi and Raissi, Maziar and Piccialli, Francesco},
+  year = {2022},
+  month = jul,
+  journal = {J Sci Comput},
+  volume = {92},
+  number = {3},
+  pages = {88},
+  issn = {1573-7691},
+  doi = {10.1007/s10915-022-01939-z},
+  urldate = {2025-03-31},
+  abstract = {Physics-Informed Neural Networks (PINN) are neural networks (NNs) that encode model equations, like Partial Differential Equations (PDE), as a component of the neural network itself. PINNs are nowadays used to solve PDEs, fractional equations, integral-differential equations, and stochastic PDEs. This novel methodology has arisen as a multi-task learning framework in which a NN must fit observed data while reducing a PDE residual. This article provides a comprehensive review of the literature on PINNs: while the primary goal of the study was to characterize these networks and their related advantages and disadvantages. The review also attempts to incorporate publications on a broader range of collocation-based physics informed neural networks, which stars form the vanilla PINN, as well as many other variants, such as physics-constrained neural networks (PCNN), variational hp-VPINN, and conservative PINN (CPINN). The study indicates that most research has focused on customizing the PINN through different activation functions, gradient optimization techniques, neural network structures, and loss function structures. Despite the wide range of applications for which PINNs have been used, by demonstrating their ability to be more feasible in some contexts than classical numerical techniques like Finite Element Method (FEM), advancements are still possible, most notably theoretical issues that remain unresolved.},
+  langid = {english},
+  keywords = {Deep Neural Networks,Nonlinear equations,Numerical methods,Partial Differential Equations,Physics-Informed Neural Networks,Scientific Machine Learning,Uncertainty},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/T4839UQG/Cuomo et al. - 2022 - Scientific Machine Learning Through Physics–Informed Neural Networks Where we are and What’s Next.pdf}
+}
+
+@misc{douTORETokenReduction2023,
+  title = {{{TORE}}: {{Token Reduction}} for {{Efficient Human Mesh Recovery}} with {{Transformer}}},
+  shorttitle = {{{TORE}}},
+  author = {Dou, Zhiyang and Wu, Qingxuan and Lin, Cheng and Cao, Zeyu and Wu, Qiangqiang and Wan, Weilin and Komura, Taku and Wang, Wenping},
+  year = {2023},
+  month = aug,
+  number = {arXiv:2211.10705},
+  eprint = {2211.10705},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2211.10705},
+  urldate = {2025-03-31},
+  abstract = {In this paper, we introduce a set of simple yet effective TOken REduction (TORE) strategies for Transformer-based Human Mesh Recovery from monocular images. Current SOTA performance is achieved by Transformer-based structures. However, they suffer from high model complexity and computation cost caused by redundant tokens. We propose token reduction strategies based on two important aspects, i.e., the 3D geometry structure and 2D image feature, where we hierarchically recover the mesh geometry with priors from body structure and conduct token clustering to pass fewer but more discriminative image feature tokens to the Transformer. Our method massively reduces the number of tokens involved in high-complexity interactions in the Transformer. This leads to a significantly reduced computational cost while still achieving competitive or even higher accuracy in shape recovery. Extensive experiments across a wide range of benchmarks validate the superior effectiveness of the proposed method. We further demonstrate the generalizability of our method on hand mesh recovery. Visit our project page at https://frank-zy-dou.github.io/projects/Tore/index.html.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Computer Vision and Pattern Recognition},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/IQ8WSEHD/Dou et al. - 2023 - TORE Token Reduction for Efficient Human Mesh Recovery with Transformer.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/S38AD2SX/2211.html}
+}
+
 @article{eisenhardtSurrogateMaterialMicrostructure,
   title = {Surrogate {{Material Microstructure Generator}} of the {{Buffer Layer}} for {{TRISO Nuclear Fuel Particles}}},
   author = {Eisenhardt, Philipp and Khristenko, Ustim and Wohlmuth, Barbara and Constan, Andrei},
@@ -154,6 +243,26 @@
   abstract = {We propose Generalized Standard Material Networks, a machine learning framework based on convex neural networks for learning the mechanical behavior of generalized standard materials. The theory of these materials postulates the existence of two thermodynamic potentials, the Helmholtz free energy density and the dissipation rate density potential, which alone determine the constitutive material response with guaranteed thermodynamic consistency. We parameterize the two potentials with two artificial neural networks and, due to a specifically designed network architecture, we satisfy by construction all the needed properties of the two potentials. Using automatic differentiation, an implicit time integration scheme and the Newton-Raphson method, we can thus describe a multitude of different material behaviors within a single unified overarching framework, including elastic, viscoelastic, plastic, and viscoplastic material responses with hardening. By probing our framework on the synthetic data generated by five benchmark material models, we demonstrate satisfactory prediction accuracy to unseen data and a high robustness to noise. In this context, we observe a non-uniqueness of thermodynamic potentials and discuss how this affects the results of the training process. Finally, we show that a carefully chosen number of internal variables strikes a balance between fitting accuracy and model complexity.},
   langid = {english},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/VZXEKXNG/Flaschel et al. - 2025 - Convex neural networks learn generalized standard material models.pdf}
+}
+
+@article{freyMultiobjectiveDesignMultimaterial2025,
+  title = {Multi-Objective Design of Multi-Material Truss Lattices Utilizing Graph Neural Networks},
+  author = {Frey, Ram{\'o}n and Tucker, Michael R. and Afrasiabi, Mohamadreza and Bambach, Markus},
+  year = {2025},
+  month = jan,
+  journal = {Sci Rep},
+  volume = {15},
+  number = {1},
+  pages = {3187},
+  publisher = {Nature Publishing Group},
+  issn = {2045-2322},
+  doi = {10.1038/s41598-025-86812-3},
+  urldate = {2025-03-30},
+  abstract = {The rapid advancements in additive manufacturing (AM) across different scales and material classes have enabled the creation of architected materials with highly tailored properties. Beyond geometric flexibility, multi-material AM further expands design possibilities by combining materials with distinct characteristics. While machine learning has recently shown great potential for the fast inverse design of lattice structures, its application has largely been limited to single-material systems. In this work, we propose a novel approach that incorporates material properties as edge features within the graph representation of multi-material truss lattices, utilizing graph neural networks (GNNs) to develop a fast and efficient inverse design framework. We validate this framework by designing lattices with tunable thermal expansion and stiffness properties, showcasing its ability to explore a broad and flexible design space. We showcase the framework's inverse design capabilities for both single and multi-objective optimization tasks and assess its limitations. Additionally, we demonstrate the superior capacity of GNNs in capturing structure-property relationships for multi-material systems. We anticipate that the continued advancement of GNN-assisted inverse design will play a key role in unlocking the full potential of multi-material truss lattices.},
+  copyright = {2025 The Author(s)},
+  langid = {english},
+  keywords = {Computational methods,Mechanical engineering,Scientific data},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/Q89KNXWM/Frey et al. - 2025 - Multi-objective design of multi-material truss lattices utilizing graph neural networks.pdf}
 }
 
 @article{fuhgReviewDataDrivenConstitutive2024,
@@ -202,6 +311,24 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/6M9QHJ5H/S1359645424002301.html}
 }
 
+@misc{genetTKANTemporalKolmogorovArnold2024,
+  title = {{{TKAN}}: {{Temporal Kolmogorov-Arnold Networks}}},
+  shorttitle = {{{TKAN}}},
+  author = {Genet, Remi and Inzirillo, Hugo},
+  year = {2024},
+  month = dec,
+  number = {arXiv:2405.07344},
+  eprint = {2405.07344},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2405.07344},
+  urldate = {2025-04-01},
+  abstract = {Recurrent Neural Networks (RNNs) have revolutionized many areas of machine learning, particularly in natural language and data sequence processing. Long Short-Term Memory (LSTM) has demonstrated its ability to capture long-term dependencies in sequential data. Inspired by the Kolmogorov-Arnold Networks (KANs) a promising alternatives to Multi-Layer Perceptrons (MLPs), we proposed a new neural networks architecture inspired by KAN and the LSTM, the Temporal Kolomogorov-Arnold Networks (TKANs). TKANs combined the strenght of both networks, it is composed of Recurring Kolmogorov-Arnold Networks (RKANs) Layers embedding memory management. This innovation enables us to perform multi-step time series forecasting with enhanced accuracy and efficiency. By addressing the limitations of traditional models in handling complex sequential patterns, the TKAN architecture offers significant potential for advancements in fields requiring more than one step ahead forecasting.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Computer Science - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/CH9WIAVN/Genet et Inzirillo - 2024 - TKAN Temporal Kolmogorov-Arnold Networks.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/T87N7LN9/2405.html}
+}
+
 @article{ghaziMultiscaleComputationalModelling2019,
   title = {Multiscale Computational Modelling of Closed Cell Metallic Foams with Detailed Microstructural Morphological Control},
   author = {Ghazi, A. and Berke, P. and Ehab Moustafa Kamel, K. and Sonon, B. and Tiago, C. and Massart, T. J.},
@@ -216,6 +343,21 @@
   abstract = {This contribution addresses the multiscale computational modelling of closed cell metallic foams by means of an integrated Representative Volume Element (RVE) generation and computation strategy. The microstructural geometry is computationally generated by controlling relevant fine scale features such as the distribution of cell sizes, the spatial organization of cell sizes and that of cell wall thicknesses and curvatures. The number of faces per cell and of edges per face are also set to comply with the experimentally observed values. The computational generation of the RVE is built on three ingredients: (i) a random close inclusions packing algorithm based on random sequential addition assisted by neighbour distance control, (ii) a distance field-based shape tessellation (morphing) that allows reproducing cell wall curvatures and varying cell wall thicknesses from the inclusions packing, (iii) a close control of the shape of the cells. The RVE geometry is thus described using implicit functions, thereby allowing a seamless transition towards a recently developed mesh generation technique for heterogeneous microstructures represented by such implicit functions, enabling simulations in standard softwares. This controlled generation methodology is illustrated based on experimental data available in literature for morphological indicators relevant to the foam mechanical behaviour. A qualitative and quantitative agreement between FE results and experimental data is obtained for the mechanical response of a commercially available ALPORAS foam. The individual contribution of each microstructural feature (size distributions, wall thickness and curvatures) to the average behaviour of closed cell foams is assessed through FE computations on increasingly complex geometries.},
   keywords = {Automated meshing,Closed-cell metallic foam,Computational homogenization,Morphological indicators,RVE Generation},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/TC278QZC/Ghazi et al. - 2019 - Multiscale computational modelling of closed cell metallic foams with detailed microstructural morph.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/QGA4B4WZ/S0020722519300631.html}
+}
+
+@article{greveSurrogateModelingParametrized2022,
+  title = {Surrogate Modeling of Parametrized Finite Element Simulations with Varying Mesh Topology Using Recurrent Neural Networks},
+  author = {Greve, Lars and {van de Weg}, Bram Pieter},
+  year = {2022},
+  month = jul,
+  journal = {Array},
+  volume = {14},
+  pages = {100137},
+  issn = {2590-0056},
+  doi = {10.1016/j.array.2022.100137},
+  urldate = {2025-03-31},
+  abstract = {A machine learning based strategy is proposed for creating parametric surrogate models from parametrized finite element model simulation results. In the first major step, a unified nodal data structure is created from the topologically inhomogeneous set of finite element simulations. This is achieved by utilizing re-sampling and the coherent point drift method for node registration of the different designs. In the second major step, a parametric surrogate model is trained for predicting the initial coordinates using a fully-connected feed-forward neural network. Two different recurrent neural network modeling approaches are presented and compared for the prediction of various field quantities with different degrees of complexity and non-linearity. For the first proposed modeling approach, a node-by-node prediction is applied, where the time series of each structural node is predicted independently via a compact long-short term memory (LSTM) model. For each node, the initial coordinates of the node are used as additional input features. For the second modeling approach, an all-at-once prediction is applied, where the time series of all structural nodes are predicted at once by training an LSTM model on a reduced output space obtained by principal component analysis (PCA). Output fields exhibiting moderate non-linearity could be well predicted by both approaches, but only the node-by-node approach allowed an accurate generalized representation of a strongly non-linear and narrow field quantity representing the observed crack patterns within the finite element structure. The existence of a new yet unobserved crack pattern could be identified by the node-by-node approach and confirmed by subsequently running the corresponding FE simulation.},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/ZC7A4UAD/S259000562200008X.html}
 }
 
 @article{hangaiPlateauStressEstimation2024,
@@ -270,6 +412,24 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/86RNHGFJ/Herrmann et Kollmannsberger - 2024 - Deep learning in computational mechanics a review.pdf}
 }
 
+@misc{howardFiniteBasisKolmogorovArnold2024,
+  title = {Finite Basis {{Kolmogorov-Arnold}} Networks: Domain Decomposition for Data-Driven and Physics-Informed Problems},
+  shorttitle = {Finite Basis {{Kolmogorov-Arnold}} Networks},
+  author = {Howard, Amanda A. and Jacob, Bruno and Murphy, Sarah H. and Heinlein, Alexander and Stinis, Panos},
+  year = {2024},
+  month = jun,
+  number = {arXiv:2406.19662},
+  eprint = {2406.19662},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2406.19662},
+  urldate = {2025-04-02},
+  abstract = {Kolmogorov-Arnold networks (KANs) have attracted attention recently as an alternative to multilayer perceptrons (MLPs) for scientific machine learning. However, KANs can be expensive to train, even for relatively small networks. Inspired by finite basis physics-informed neural networks (FBPINNs), in this work, we develop a domain decomposition method for KANs that allows for several small KANs to be trained in parallel to give accurate solutions for multiscale problems. We show that finite basis KANs (FBKANs) can provide accurate results with noisy data and for physics-informed training.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Physics - Computational Physics},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/52N9QUEC/Howard et al. - 2024 - Finite basis Kolmogorov-Arnold networks domain decomposition for data-driven and physics-informed p.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/EJVMCQWP/2406.html}
+}
+
 @article{jiaoModelingHeterogeneousMaterials2008,
   title = {Modeling Heterogeneous Materials via Two-Point Correlation Functions. {{II}}. {{Algorithmic}} Details and Applications},
   author = {Jiao, Y. and Stillinger, F. H. and Torquato, S.},
@@ -320,6 +480,59 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/7Y9C5IDQ/Jones et al. - 2024 - Multiscale simulation of spatially correlated microstructure via a latent space representation.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/P6BKJMDG/S0020768324003251.html}
 }
 
+@article{josienMeropeMicrostructureGenerator2024,
+  title = {M{\'e}rope: {{A}} Microstructure Generator for Simulation of Heterogeneous Materials},
+  shorttitle = {M{\'e}rope},
+  author = {Josien, Marc},
+  year = {2024},
+  month = sep,
+  journal = {Journal of Computational Science},
+  volume = {81},
+  pages = {102359},
+  issn = {18777503},
+  doi = {10.1016/j.jocs.2024.102359},
+  urldate = {2025-03-28},
+  abstract = {M{\textasciiacute}erope is a software devoted to the geometrical design and the discretization of microstructures of random heterogeneous materials. M{\textasciiacute}erope aims at building large samples of microstructured materials, called Representative Volume Elements, in order to derive their effective physical behaviors. Various microstructures are supported: spherical, polyhedral or spheropolyhedral inclusions, polycristals, Gaussian fields and boolean combinations of these. Discretization takes two forms: either regular Cartesian grids of (composite) voxels for computations with FFT-based solvers, or tetrahedral meshes for computations with Finite Element solvers. A special emphasis on the code has been put on performance, which will be further improved in the future.},
+  langid = {english},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/9VBH2KMP/Josien - 2024 - Mérope A microstructure generator for simulation of heterogeneous materials.pdf}
+}
+
+@article{karniadakisPhysicsinformedMachineLearning2021,
+  title = {Physics-Informed Machine Learning},
+  author = {Karniadakis, George Em and Kevrekidis, Ioannis G. and Lu, Lu and Perdikaris, Paris and Wang, Sifan and Yang, Liu},
+  year = {2021},
+  month = may,
+  journal = {Nat Rev Phys},
+  volume = {3},
+  number = {6},
+  pages = {422--440},
+  issn = {2522-5820},
+  doi = {10.1038/s42254-021-00314-5},
+  urldate = {2025-03-31},
+  langid = {english},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/YZTVK75C/Karniadakis et al. - 2021 - Physics-informed machine learning.pdf}
+}
+
+@article{kenchGenerating3DStructures2021,
+  title = {Generating {{3D}} Structures from a {{2D}} Slice with {{GAN-based}} Dimensionality Expansion},
+  author = {Kench, Steve and Cooper, Samuel J.},
+  year = {2021},
+  month = apr,
+  journal = {Nat Mach Intell},
+  volume = {3},
+  number = {4},
+  eprint = {2102.07708},
+  primaryclass = {cs},
+  pages = {299--305},
+  issn = {2522-5839},
+  doi = {10.1038/s42256-021-00322-1},
+  urldate = {2025-03-28},
+  abstract = {Generative adversarial networks (GANs) can be trained to generate 3D image data, which is useful for design optimisation. However, this conventionally requires 3D training data, which is challenging to obtain. 2D imaging techniques tend to be faster, higher resolution, better at phase identification and more widely available. Here, we introduce a generative adversarial network architecture, SliceGAN, which is able to synthesise high fidelity 3D datasets using a single representative 2D image. This is especially relevant for the task of material microstructure generation, as a cross-sectional micrograph can contain sufficient information to statistically reconstruct 3D samples. Our architecture implements the concept of uniform information density, which both ensures that generated volumes are equally high quality at all points in space, and that arbitrarily large volumes can be generated. SliceGAN has been successfully trained on a diverse set of materials, demonstrating the widespread applicability of this tool. The quality of generated micrographs is shown through a statistical comparison of synthetic and real datasets of a battery electrode in terms of key microstructural metrics. Finally, we find that the generation time for a \$10{\textasciicircum}8\$ voxel volume is on the order of a few seconds, yielding a path for future studies into high-throughput microstructural optimisation.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Computer Vision and Pattern Recognition,Computer Science - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/8HZ42GBY/Kench et Cooper - 2021 - Generating 3D structures from a 2D slice with GAN-based dimensionality expansion.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/L55CDQSI/2102.html}
+}
+
 @article{khristenkoStatisticalFrameworkGenerating2020,
   title = {A {{Statistical Framework}} for {{Generating Microstructures}} of {{Two-Phase Random Materials}}: {{Application}} to {{Fatigue Analysis}}},
   shorttitle = {A {{Statistical Framework}} for {{Generating Microstructures}} of {{Two-Phase Random Materials}}},
@@ -357,6 +570,22 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/5ZXT6TPB/Khristenko et al. - 2022 - Statistically equivalent surrogate material models and the impact of random imperfections on elasto-.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/EPS5APAM/2112.html}
 }
 
+@article{kleinPolyconvexAnisotropicHyperelasticity2022,
+  title = {Polyconvex Anisotropic Hyperelasticity with Neural Networks},
+  author = {Klein, Dominik K. and Fern{\'a}ndez, Mauricio and Martin, Robert J. and Neff, Patrizio and Weeger, Oliver},
+  year = {2022},
+  month = feb,
+  journal = {Journal of the Mechanics and Physics of Solids},
+  volume = {159},
+  pages = {104703},
+  issn = {0022-5096},
+  doi = {10.1016/j.jmps.2021.104703},
+  urldate = {2025-03-31},
+  abstract = {In the present work, two machine learning based constitutive models for finite deformations are proposed. Using input convex neural networks, the models are hyperelastic, anisotropic and fulfill the polyconvexity condition, which implies ellipticity and thus ensures material stability. The first constitutive model is based on a set of polyconvex, anisotropic and objective invariants. The second approach is formulated in terms of the deformation gradient, its cofactor and determinant, uses group symmetrization to fulfill the material symmetry condition, and data augmentation to fulfill objectivity approximately. The extension of the dataset for the data augmentation approach is based on mechanical considerations and does not require additional experimental or simulation data. The models are calibrated with highly challenging simulation data of cubic lattice metamaterials, including finite deformations and lattice instabilities. A moderate amount of calibration data is used, based on deformations which are commonly applied in experimental investigations. While the invariant-based model shows drawbacks for several deformation modes, the model based on the deformation gradient alone is able to reproduce and predict the effective material behavior very well and exhibits excellent generalization capabilities. In addition, the models are calibrated with transversely isotropic data, generated with an analytical polyconvex potential. For this case, both models show excellent results, demonstrating the straightforward applicability of the polyconvex neural network constitutive models to other symmetry groups.},
+  keywords = {Anisotropic hyperelasticity,Constitutive modeling,Data-driven modeling,Ellipticity,Input convex neural networks,Invariants,Machine learning,Material stability,Metamaterials,Nonlinear elasticity,Parameter identification,Polyconvexity,Soft materials,Structural tensors},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/FUE43Y83/Klein et al. - 2022 - Polyconvex anisotropic hyperelasticity with neural networks.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/3EJ3GVYA/S0022509621003215.html}
+}
+
 @article{leeDenoisingDiffusionbasedSynthetic2024,
   title = {Denoising Diffusion-Based Synthetic Generation of Three-Dimensional ({{3D}}) Anisotropic Microstructures from Two-Dimensional ({{2D}}) Micrographs},
   author = {Lee, K.-H. and Yun, G.J.},
@@ -367,6 +596,23 @@
   abstract = {Integrated computational materials engineering (ICME) has significantly enhanced the systemic analysis of the relationship between microstructure and material properties, paving the way for developing high-performance materials. However, analyzing microstructure-sensitive material behavior remains challenging due to the scarcity of three-dimensional (3D) microstructure datasets. Moreover, this challenge is intensified if the microstructure is anisotropic, as this also results in anisotropic material properties. This paper presents a framework for reconstructing anisotropic microstructures solely based on two-dimensional (2D) micrographs using conditional diffusion-based generative models (DGMs). The proposed framework involves the spatial connection of multiple 2D conditional DGMs, each trained to generate 2D microstructure samples for three orthogonal planes. The connected multiple reverse diffusion processes then enable effective modeling of a Markov chain for transforming noise into a 3D microstructure sample. Furthermore, a modified harmonized sampling enhances the sample quality while preserving the spatial connection between the slices of anisotropic microstructure samples in 3D space. The 2D-to-3D reconstructed anisotropic microstructure samples are evaluated regarding the spatial correlation function and the physical material behavior to validate the proposed framework. The results demonstrate that the framework can reproduce the statistical distribution of material phases and properties in 3D space. It highlights the potential application of the proposed 2D-to-3D reconstruction framework in establishing microstructure-property linkages, which could aid high-throughput material design for future studies. {\copyright} 2024},
   keywords = {Denoising diffusion,Generative models,Multiphase/anisotropic microstructures,Three-dimensional (3D) microstructure reconstruction},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/X6DBARBE/Lee et Yun - 2024 - Denoising diffusion-based synthetic generation of three-dimensional (3D) anisotropic microstructures.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/MTNSJF2J/display.html}
+}
+
+@misc{leiteritzHowAvoidTrivial2021,
+  title = {How to {{Avoid Trivial Solutions}} in {{Physics-Informed Neural Networks}}},
+  author = {Leiteritz, Raphael and Pfl{\"u}ger, Dirk},
+  year = {2021},
+  month = dec,
+  number = {arXiv:2112.05620},
+  eprint = {2112.05620},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2112.05620},
+  urldate = {2025-03-31},
+  abstract = {The advent of scientific machine learning (SciML) has opened up a new field with many promises and challenges in the field of simulation science by developing approaches at the interface of physics- and data-based modelling. To this end, physics-informed neural networks (PINNs) have been introduced in recent years, which cope for the scarcity in training data by incorporating physics knowledge of the problem at so-called collocation points. In this work, we investigate the prediction performance of PINNs with respect to the number of collocation points used to enforce the physics-based penalty terms. We show that PINNs can fail, learning a trivial solution that fulfills the physics-derived penalty term by definition. We have developed an alternative sampling approach and a new penalty term enabling us to remedy this core problem of PINNs in data-scarce settings with competitive results while reducing the amount of collocation points needed by up to 80 {\textbackslash}\% for benchmark problems.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Statistics - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/VPNXTMUK/Leiteritz et Pflüger - 2021 - How to Avoid Trivial Solutions in Physics-Informed Neural Networks.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/8UKIJBFV/2112.html}
 }
 
 @article{liTransferLearningApproach2018,
@@ -387,6 +633,96 @@
   langid = {english},
   keywords = {Composites,Computational methods},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/BKTWSLD7/Li et al. - 2018 - A Transfer Learning Approach for Microstructure Reconstruction and Structure-property Predictions.pdf}
+}
+
+@misc{liuBayesianBucklingLoad2025,
+  title = {Bayesian Buckling Load Optimisation for Structures with Geometric Uncertainties},
+  author = {Liu, Tianyi and Xiao, Xiao and Cirak, Fehmi},
+  year = {2025},
+  month = jan,
+  number = {arXiv:2501.04553},
+  eprint = {2501.04553},
+  primaryclass = {math},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2501.04553},
+  urldate = {2025-03-31},
+  abstract = {Optimised lightweight structures, such as shallow domes and slender towers, are prone to sudden buckling failure because geometric uncertainties/imperfections can lead to a drastic reduction in their buckling loads. We introduce a framework for the robust optimisation of buckling loads, considering geometric nonlinearities and random geometric imperfections. The mean and standard deviation of buckling loads are estimated by Monte Carlo sampling of random imperfections and performing a nonlinear finite element computation for each sample. The extended system method is employed to compute the buckling load directly, avoiding costly path-following procedures. Furthermore, the quasi-Monte Carlo sampling using the Sobol sequence is implemented to generate more uniformly distributed samples, which significantly reduces the number of finite element computations. The objective function consisting of the weighted sum of the mean and standard deviation of the buckling load is optimised using Bayesian optimisation. The accuracy and efficiency of the proposed framework are demonstrated through robust sizing optimisation of several geometrically nonlinear truss examples.},
+  archiveprefix = {arXiv},
+  langid = {english},
+  keywords = {Computer Science - Numerical Analysis,Mathematics - Numerical Analysis},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/CCKR35W2/Liu et al. - 2025 - Bayesian buckling load optimisation for structures with geometric uncertainties.pdf}
+}
+
+@article{liuDeepMaterialNetwork2019,
+  title = {A Deep Material Network for Multiscale Topology Learning and Accelerated Nonlinear Modeling of Heterogeneous Materials},
+  author = {Liu, Zeliang and Wu, C. T. and Koishi, M.},
+  year = {2019},
+  month = mar,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {345},
+  pages = {1138--1168},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2018.09.020},
+  urldate = {2025-03-30},
+  abstract = {In this paper, a new data-driven multiscale material modeling method, which we refer to as deep material network, is developed based on mechanistic homogenization theory of representative volume element (RVE) and advanced machine learning techniques. We propose to use a collection of connected mechanistic building blocks with analytical homogenization solutions to describe complex overall material responses which avoids the loss of essential physics in generic neural network. This concept is demonstrated for 2-dimensional RVE problems and network depth up to 7. Based on linear elastic RVE data from offline direct numerical simulations, the material network can be effectively trained using stochastic gradient descent with backpropagation algorithm, further enhanced by model compression methods. Importantly, the trained network is valid for any local material laws without the need for additional calibration or micromechanics assumption. Its extrapolations to unknown material and loading spaces for a wide range of problems are validated through numerical experiments, including linear elasticity with high contrast of phase properties, nonlinear history-dependent plasticity and finite-strain hyperelasticity under large deformations. By discovering a proper topological representation of RVE with fewer degrees of freedom, this intelligent material model is believed to open new possibilities of high-fidelity efficient concurrent simulations for a large-scale heterogeneous structure. It also provides a mechanistic understanding of structure--property relations across material length scales and enables the development of parameterized microstructural database for material design and manufacturing.},
+  keywords = {Building blocks,Large deformations,Machine learning,Material network,Nonlinear plasticity},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/VFP6WDRT/Liu et al. - 2019 - A deep material network for multiscale topology learning and accelerated nonlinear modeling of heter.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/2WUINU7T/S0045782518304729.html}
+}
+
+@misc{liuKAN20KolmogorovArnold2024,
+  title = {{{KAN}} 2.0: {{Kolmogorov-Arnold Networks Meet Science}}},
+  shorttitle = {{{KAN}} 2.0},
+  author = {Liu, Ziming and Ma, Pingchuan and Wang, Yixuan and Matusik, Wojciech and Tegmark, Max},
+  year = {2024},
+  month = aug,
+  number = {arXiv:2408.10205},
+  eprint = {2408.10205},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2408.10205},
+  urldate = {2025-04-01},
+  abstract = {A major challenge of AI + Science lies in their inherent incompatibility: today's AI is primarily based on connectionism, while science depends on symbolism. To bridge the two worlds, we propose a framework to seamlessly synergize Kolmogorov-Arnold Networks (KANs) and science. The framework highlights KANs' usage for three aspects of scientific discovery: identifying relevant features, revealing modular structures, and discovering symbolic formulas. The synergy is bidirectional: science to KAN (incorporating scientific knowledge into KANs), and KAN to science (extracting scientific insights from KANs). We highlight major new functionalities in the pykan package: (1) MultKAN: KANs with multiplication nodes. (2) kanpiler: a KAN compiler that compiles symbolic formulas into KANs. (3) tree converter: convert KANs (or any neural networks) to tree graphs. Based on these tools, we demonstrate KANs' capability to discover various types of physical laws, including conserved quantities, Lagrangians, symmetries, and constitutive laws.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Computer Science - Machine Learning,Physics - Computational Physics,Physics - Data Analysis Statistics and Probability},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/SBGD23U6/Liu et al. - 2024 - KAN 2.0 Kolmogorov-Arnold Networks Meet Science.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/KXWSWPQ7/2408.html}
+}
+
+@misc{liuKANKolmogorovArnoldNetworks2025,
+  title = {{{KAN}}: {{Kolmogorov-Arnold Networks}}},
+  shorttitle = {{{KAN}}},
+  author = {Liu, Ziming and Wang, Yixuan and Vaidya, Sachin and Ruehle, Fabian and Halverson, James and Solja{\v c}i{\'c}, Marin and Hou, Thomas Y. and Tegmark, Max},
+  year = {2025},
+  month = feb,
+  number = {arXiv:2404.19756},
+  eprint = {2404.19756},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2404.19756},
+  urldate = {2025-03-31},
+  abstract = {Inspired by the Kolmogorov-Arnold representation theorem, we propose Kolmogorov-Arnold Networks (KANs) as promising alternatives to Multi-Layer Perceptrons (MLPs). While MLPs have fixed activation functions on nodes ("neurons"), KANs have learnable activation functions on edges ("weights"). KANs have no linear weights at all -- every weight parameter is replaced by a univariate function parametrized as a spline. We show that this seemingly simple change makes KANs outperform MLPs in terms of accuracy and interpretability. For accuracy, much smaller KANs can achieve comparable or better accuracy than much larger MLPs in data fitting and PDE solving. Theoretically and empirically, KANs possess faster neural scaling laws than MLPs. For interpretability, KANs can be intuitively visualized and can easily interact with human users. Through two examples in mathematics and physics, KANs are shown to be useful collaborators helping scientists (re)discover mathematical and physical laws. In summary, KANs are promising alternatives for MLPs, opening opportunities for further improving today's deep learning models which rely heavily on MLPs.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Computer Science - Machine Learning,Condensed Matter - Disordered Systems and Neural Networks,Statistics - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/HT5N6PE8/Liu et al. - 2025 - KAN Kolmogorov-Arnold Networks.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/4FRS8D22/2404.html}
+}
+
+@article{luExtractingInterpretablePhysical2020,
+  title = {Extracting {{Interpretable Physical Parameters}} from {{Spatiotemporal Systems}} Using {{Unsupervised Learning}}},
+  author = {Lu, Peter Y. and Kim, Samuel and Solja{\v c}i{\'c}, Marin},
+  year = {2020},
+  month = sep,
+  journal = {Phys. Rev. X},
+  volume = {10},
+  number = {3},
+  eprint = {1907.06011},
+  primaryclass = {physics},
+  pages = {031056},
+  issn = {2160-3308},
+  doi = {10.1103/PhysRevX.10.031056},
+  urldate = {2025-03-31},
+  abstract = {Experimental data is often affected by uncontrolled variables that make analysis and interpretation difficult. For spatiotemporal systems, this problem is further exacerbated by their intricate dynamics. Modern machine learning methods are particularly well-suited for analyzing and modeling complex datasets, but to be effective in science, the result needs to be interpretable. We demonstrate an unsupervised learning technique for extracting interpretable physical parameters from noisy spatiotemporal data and for building a transferable model of the system. In particular, we implement a physics-informed architecture based on variational autoencoders that is designed for analyzing systems governed by partial differential equations (PDEs). The architecture is trained end-to-end and extracts latent parameters that parameterize the dynamics of a learned predictive model for the system. To test our method, we train our model on simulated data from a variety of PDEs with varying dynamical parameters that act as uncontrolled variables. Numerical experiments show that our method can accurately identify relevant parameters and extract them from raw and even noisy spatiotemporal data (tested with roughly 10\% added noise). These extracted parameters correlate well (linearly with \$R{\textasciicircum}2 {$>$} 0.95\$) with the ground truth physical parameters used to generate the datasets. We then apply this method to nonlinear fiber propagation data, generated by an ab-initio simulation, to demonstrate its capabilities on a more realistic dataset. Our method for discovering interpretable latent parameters in spatiotemporal systems will allow us to better analyze and understand real-world phenomena and datasets, which often have unknown and uncontrolled variables that alter the system dynamics and cause varying behaviors that are difficult to disentangle.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Physics - Computational Physics,Physics - Data Analysis Statistics and Probability,Statistics - Machine Learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/N8Y77FQZ/Lu et al. - 2020 - Extracting Interpretable Physical Parameters from Spatiotemporal Systems using Unsupervised Learning.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/9JXLU4PF/1907.html}
 }
 
 @article{masiEvolutionTANNIdentification2023,
@@ -437,6 +773,25 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/UU3GZ72L/Masi et Stefanou - 2022 - Multiscale modeling of inelastic materials with Thermodynamics-based Artificial Neural Networks (TAN.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/XC8DVXBM/S0045782522003450.html}
 }
 
+@article{masiNeuralIntegrationConstitutive2024,
+  title = {Neural Integration for Constitutive Equations Using Small Data},
+  author = {Masi, Filippo and Einav, Itai},
+  year = {2024},
+  month = feb,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {420},
+  eprint = {2311.07849},
+  primaryclass = {cond-mat},
+  pages = {116698},
+  issn = {00457825},
+  doi = {10.1016/j.cma.2023.116698},
+  urldate = {2025-03-31},
+  abstract = {Data-driven models based on deep learning algorithms intend to overcome the limitations of traditional constitutive modelling by directly learning from data. However, the need for extensive data that collate the full state of the material is hindered by traditional experimental observations, which typically provide only small data - sparse and partial material state observations. To address this issue, we develop a novel deep learning algorithm referred to as Neural Integration for Constitutive Equations to discover constitutive models at the material point level from scarce and incomplete observations. It builds upon the solution of the initial value problem describing the time evolution of the material state, unlike the majority of data-driven approaches for constitutive modelling that require large data of increments of state variables. Numerical benchmarks demonstrate that the method can learn accurate, consistent, and robust constitutive models from incomplete, sparse, and noisy data collecting simple conventional experimental protocols.},
+  archiveprefix = {arXiv},
+  keywords = {Condensed Matter - Materials Science,Physics - Computational Physics},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/RXQ2JSU4/Masi et Einav - 2024 - Neural integration for constitutive equations using small data.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/V752JMNU/2311.html}
+}
+
 @incollection{masiPhysicsInformedThermodynamicsBasedNeural2024b,
   title = {Physics-{{Informed}} and {{Thermodynamics}}-{{Based Neural Networks}}},
   author = {Masi, Filippo and Stefanou, Ioannis},
@@ -447,6 +802,22 @@
   abstract = {This chapter offers a comprehensive introduction to the integration of prior knowledge arising from physics and thermodynamics into deep learning algorithms. By means of motivating examples, it explore the capabilities and strengths of (i) physics-informed neural networks (PINNs) for the discovery, driven by data, of partial differential equations and (ii) thermodynamics-based artificial neural networks (TANNs) for the discovery of constitutive equations of complex materials. PINNs are a class of supervised deep learning algorithms capable of encoding, through learning biases, physical laws that govern a given dataset. TANNs enable the discovery of constitutive equations of complex materials through the hardwiring of the laws of thermodynamics within the architecture of neural networks. The chapter also provides hands-on and pedagogic examples to understand how to introduce physical knowledge in the form of learning biases and inductive biases to construct high-fidelity physical representations from data.},
   isbn = {978-1-78945-193-1},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/CARGCPQS/Masi et Stefanou - 2024 - Physics‐Informed and Thermodynamics‐Based Neural Networks.pdf}
+}
+
+@article{masiThermodynamicsbasedArtificialNeural2021a,
+  title = {Thermodynamics-Based {{Artificial Neural Networks}} for Constitutive Modeling},
+  author = {Masi, Filippo and Stefanou, Ioannis and Vannucci, Paolo and {Maffi-Berthier}, Victor},
+  year = {2021},
+  month = feb,
+  journal = {Journal of the Mechanics and Physics of Solids},
+  volume = {147},
+  pages = {104277},
+  issn = {0022-5096},
+  doi = {10.1016/j.jmps.2020.104277},
+  urldate = {2025-03-31},
+  abstract = {Machine Learning methods and, in particular, Artificial Neural Networks (ANNs) have demonstrated promising capabilities in material constitutive modeling. One of the main drawbacks of such approaches is the lack of a rigorous frame based on the laws of physics. This may render physically inconsistent the predictions of a trained network, which can be even dangerous for real applications. Here we propose a new class of data-driven, physics-based, neural networks for constitutive modeling of strain rate independent processes at the material point level, which we define as Thermodynamics-based Artificial Neural Networks (TANNs). The two basic principles of thermodynamics are encoded in the network's architecture by taking advantage of automatic differentiation to compute the numerical derivatives of a network with respect to its inputs. In this way, derivatives of the free-energy, the dissipation rate and their relation with the stress and internal state variables are hardwired in the architecture of TANNs. Consequently, our approach does not have to identify the underlying pattern of thermodynamic laws during training, reducing the need of large data-sets. Moreover the training is more efficient and robust, and the predictions more accurate. Finally and more important, the predictions remain thermodynamically consistent, even for unseen data. Based on these features, TANNs are a starting point for data-driven, physics-based constitutive modeling with neural networks. We demonstrate the wide applicability of TANNs for modeling elasto-plastic materials, using both hyper- and hypo-plasticity models. Strain hardening and softening are also considered for the hyper-plastic scenario. Detailed comparisons show that the predictions of TANNs outperform those of standard ANNs. Finally, we demonstrate that the implementation of the laws of thermodynamics confers to TANNs high robustness in the presence of noise in the training data, compared to standard approaches. TANNs' architecture is general, enabling applications to materials with different or more complex behavior, without any modification.},
+  keywords = {Artificial neural network,Constitutive model,Data-driven modeling,Machine learning,Thermodynamics},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/AQFLEJEJ/Masi et al. - 2021 - Thermodynamics-based Artificial Neural Networks for constitutive modeling.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/5X8ZAPJG/S0022509620304841.html}
 }
 
 @article{mathurBriefNoteBuilding2023,
@@ -463,6 +834,22 @@
   abstract = {Augmented reality (AR) has revolutionized the video game industry by providing interactive, three-dimensional visualization. Interestingly, AR technology has only been sparsely used in scientific visualization. This is, at least in part, due to the significant technical challenges previously associated with creating and accessing such models. To ease access to AR for the scientific community, we introduce a novel visualization pipeline with which they can create and render AR models. We demonstrate our pipeline by means of finite element results, but note that our pipeline is generally applicable to data that may be represented through meshed surfaces. Specifically, we use two open-source software packages, ParaView and Blender. The models are then rendered through the {\textexclamdown}model-viewer{\textquestiondown} platform, which we access through Android and iOS smartphones. To demonstrate our pipeline, we build AR models from static and time-series results of finite element simulations discretized with continuum, shell, and beam elements. Moreover, we openly provide python scripts to automate this process. Thus, others may use our framework to create and render AR models for their own research and teaching activities.},
   keywords = {Digital twin,Finite elements,Metaverse,Mixed reality,Virtual reality},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/PD2SBRTY/Mathur et al. - 2023 - A brief note on building augmented reality models for scientific visualization.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/A4XF8YKQ/S0168874X2200124X.html}
+}
+
+@article{mengThreeOperatorLearning2025,
+  title = {Three Operator Learning Models for Solving Boundary Integral Equations in {{2D}} Connected Domains},
+  author = {Meng, Bin and Lu, Yutong and Jiang, Ying},
+  year = {2025},
+  month = jul,
+  journal = {Applied Mathematical Modelling},
+  volume = {143},
+  pages = {116034},
+  issn = {0307-904X},
+  doi = {10.1016/j.apm.2025.116034},
+  urldate = {2025-03-31},
+  abstract = {This paper proposes three operator learning models based on the boundary integral equations method, which can solve linear elliptic partial differential equations on arbitrary 2D domains. The models presented in this paper do not require retraining when solving partial differential equations defined on new 2D geometric domains after initial training. By introducing boundary parameter equations, we transform the problem of solving 2D partial differential equations on different geometric domains into solving 1D boundary integral equations defined on a fixed interval. This approach ensures that the models do not require retraining when solving partial differential equations on new solution domains. Moreover, due to the dimensionality reduction property of boundary integral equations, generating training data for neural operators learning boundary integral equations is easier than for neural operators learning partial differential equations. We further demonstrate the application of these models to address potential flow problems, elastostatic problems, and acoustic obstacle scattering problems. These applications demonstrate the models' effectiveness in addressing partial differential equations in different 2D domains.},
+  keywords = {Acoustic obstacle scattering problem,Boundary integral equation,Elastostatic,Neural operator,Potential flow,Potential theory},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/ISERTN8L/S0307904X2500109X.html}
 }
 
 @article{mirzaeeInverseDesignMicrostructures2025,
@@ -531,6 +918,24 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/6F8GLSDR/Piunno et al. - 2025 - A POD-TANN Approach for the Multiscale Modeling of Materials and Macro-Element Derivation in Geomech.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/PEQL2YWC/nag.html}
 }
 
+@misc{pundirSimplifyingFFTbasedMethods2024,
+  title = {Simplifying {{FFT-based}} Methods for Solid Mechanics with Automatic Differentiation},
+  author = {Pundir, Mohit and Kammer, David S.},
+  year = {2024},
+  month = oct,
+  number = {arXiv:2408.03804},
+  eprint = {2408.03804},
+  primaryclass = {cond-mat},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2408.03804},
+  urldate = {2025-03-31},
+  abstract = {Fast-Fourier Transform (FFT) methods have been widely used in solid mechanics to address complex homogenization problems. However, current FFT-based methods face challenges that limit their applicability to intricate material models or complex mechanical problems. These challenges include the manual implementation of constitutive laws and the use of computationally expensive and complex algorithms to couple microscale mechanisms to macroscale material behavior. Here, we incorporate automatic differentiation (AD) within the FFT framework to mitigate these challenges. We demonstrate that AD-enhanced FFT-based methods can derive stress and tangent stiffness directly from energy density functionals, facilitating the extension of FFT-based methods to more intricate material models. Additionally, automatic differentiation simplifies the calculation of homogenized tangent stiffness for microstructures with complex architectures and constitutive properties. This enhancement renders current FFT-based methods more modular, enabling them to tackle homogenization in complex multiscale systems, especially those involving multiphysics processes. Furthermore, we illustrate the use of the AD-enhanced FFT method for problems that extend beyond homogenization, such as uncertainty quantification and topology optimization where automatic differentiation simplifies the computation of sensitivities. Our work will simplify the numerical implementation of FFT-based methods for complex solid mechanics problems.},
+  archiveprefix = {arXiv},
+  langid = {english},
+  keywords = {Condensed Matter - Materials Science,Condensed Matter - Soft Condensed Matter},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/R4RPLSVZ/Pundir et Kammer - 2024 - Simplifying FFT-based methods for solid mechanics with automatic differentiation.pdf}
+}
+
 @article{robertsonEfficientGenerationAnisotropic2022,
   title = {Efficient Generation of Anisotropic {{N-field}} Microstructures from 2-Point Statistics Using Multi-Output {{Gaussian}} Random Fields},
   author = {Robertson, Andreas E. and Kalidindi, Surya R.},
@@ -597,22 +1002,6 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/IWFSGBEL/S004578252030637X.html}
 }
 
-@article{sahaHierarchicalDeepLearning2021a,
-  title = {Hierarchical {{Deep Learning Neural Network}} ({{HiDeNN}}): {{An}} Artificial Intelligence ({{AI}}) Framework for Computational Science and Engineering},
-  shorttitle = {Hierarchical {{Deep Learning Neural Network}} ({{HiDeNN}})},
-  author = {Saha, Sourav and Gan, Zhengtao and Cheng, Lin and Gao, Jiaying and Kafka, Orion L. and Xie, Xiaoyu and Li, Hengyang and Tajdari, Mahsa and Kim, H. Alicia and Liu, Wing Kam},
-  year = {2021},
-  month = jan,
-  journal = {Computer Methods in Applied Mechanics and Engineering},
-  volume = {373},
-  pages = {113452},
-  issn = {0045-7825},
-  doi = {10.1016/j.cma.2020.113452},
-  urldate = {2025-03-25},
-  abstract = {In this work, a unified AI-framework named Hierarchical Deep Learning Neural Network (HiDeNN) is proposed to solve challenging computational science and engineering problems with little or no available physics as well as with extreme computational demand. The detailed construction and mathematical elements of HiDeNN are introduced and discussed to show the flexibility of the framework for diverse problems from disparate fields. Three example problems are solved to demonstrate the accuracy, efficiency, and versatility of the framework. The first example is designed to show that HiDeNN is capable of achieving better accuracy than conventional finite element method by learning the optimal nodal positions and capturing the stress concentration with a coarse mesh. The second example applies HiDeNN for multiscale analysis with sub-neural networks at each material point of macroscale. The final example demonstrates how HiDeNN can discover governing dimensionless parameters from experimental data so that a reduced set of input can be used to increase the learning efficiency. We further present a discussion and demonstration of the solution for advanced engineering problems that require state-of-the-art AI approaches and how a general and flexible system, such as HiDeNN-AI framework, can be applied to solve these problems.},
-  keywords = {Artificial intelligence,Data-driven discovery,Deep learning,Machine learning,Multiscale simulation,Reduced order model}
-}
-
 @article{sahaPredictionLocalElastoplastic2024,
   title = {Prediction of Local Elasto-Plastic Stress and Strain Fields in a Two-Phase Composite Microstructure Using a Deep Convolutional Neural Network},
   author = {Saha, Indrashish and Gupta, Ashwini and {Graham-Brady}, Lori},
@@ -661,6 +1050,41 @@
   abstract = {In the world of computational materials science, the knowledge of microstructure is vital in understanding the process-microstructure--property linkage across various length-scales. To circumvent costly experimental characterizations, typically, analyses on ensembles of 3D microstructures within a numerical framework are preferred. Utilizing a moment invariants-based physical descriptor, the current work quantifies the variations in the microstructural topology of 3D synthetic data of polycrystalline materials. For the first time, the validation of synthetic microstructures based on two unique AI-based reconstruction approaches was compared, providing valuable insights into the diverse characteristics of each methodology. Virtual 3D microstructure volumes of forged Ti-7Al and additively manufactured 316L stainless steel alloys were generated from 2D experimental data using two methods --- Markov Random Field (MRF) and deep learning-based volumetric texture synthesis. Quantitative evaluation and validation of the reconstructed volumes were carried out with the aid of moment invariants by comparing local features associated with grain-level properties, such as grain size and shape. The normalized central moments previously employed to compare 2D grain topology were expanded to 3D. With the advent of various reconstruction algorithms, especially AI-based, the validation methodology outlined in this work can be adopted to evaluate the robustness of various 3D reconstruction frameworks as well as ensure spatial equivalency of the target microstructures.},
   keywords = {CNN,Deep learning,Microstructure reconstruction,Moment invariants,MRF,Polycrystalline},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/J9HVUU7P/Senthilnathan et al. - 2024 - Comparison and validation of stochastic microstructure characterization and reconstruction Machine.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/YFD296Q7/S1359645424005706.html}
+}
+
+@misc{shuklaComprehensiveFAIRComparison2024,
+  title = {A Comprehensive and {{FAIR}} Comparison between {{MLP}} and {{KAN}} Representations for Differential Equations and Operator Networks},
+  author = {Shukla, Khemraj and Toscano, Juan Diego and Wang, Zhicheng and Zou, Zongren and Karniadakis, George Em},
+  year = {2024},
+  month = jun,
+  number = {arXiv:2406.02917},
+  eprint = {2406.02917},
+  primaryclass = {cs},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2406.02917},
+  urldate = {2025-04-01},
+  abstract = {Kolmogorov-Arnold Networks (KANs) were recently introduced as an alternative representation model to MLP. Herein, we employ KANs to construct physics-informed machine learning models (PIKANs) and deep operator models (DeepOKANs) for solving differential equations for forward and inverse problems. In particular, we compare them with physics-informed neural networks (PINNs) and deep operator networks (DeepONets), which are based on the standard MLP representation. We find that although the original KANs based on the B-splines parameterization lack accuracy and efficiency, modified versions based on low-order orthogonal polynomials have comparable performance to PINNs and DeepONet although they still lack robustness as they may diverge for different random seeds or higher order orthogonal polynomials. We visualize their corresponding loss landscapes and analyze their learning dynamics using information bottleneck theory. Our study follows the FAIR principles so that other researchers can use our benchmarks to further advance this emerging topic.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Physics - Computational Physics},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/8Z9654RK/Shukla et al. - 2024 - A comprehensive and FAIR comparison between MLP and KAN representations for differential equations a.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/EG398R4J/2406.html}
+}
+
+@misc{skardovaFiniteElementNeural2024,
+  title = {Finite {{Element Neural Network Interpolation}}. {{Part I}}: {{Interpretable}} and {{Adaptive Discretization}} for {{Solving PDEs}}},
+  shorttitle = {Finite {{Element Neural Network Interpolation}}. {{Part I}}},
+  author = {{\v S}kardov{\'a}, Kate{\v r}ina and {Daby-Seesaram}, Alexandre and Genet, Martin},
+  year = {2024},
+  month = dec,
+  number = {arXiv:2412.05719},
+  eprint = {2412.05719},
+  primaryclass = {math},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2412.05719},
+  urldate = {2025-03-31},
+  abstract = {We present the Finite Element Neural Network Interpolation (FENNI) framework, a sparse neural network architecture extending previous work on Embedded Finite Element Neural Networks (EFENN) introduced with the Hierarchical Deep-learning Neural Networks (HiDeNN). Due to their mesh-based structure, EFENN requires significantly fewer trainable parameters than fully connected neural networks, with individual weights and biases having a clear interpretation. Our FENNI framework, within the EFENN framework, brings improvements to the HiDeNN approach. First, we propose a reference element-based architecture where shape functions are defined on a reference element, enabling variability in interpolation functions and straightforward use of Gaussian quadrature rules for evaluating the loss function. Second, we propose a pragmatic multigrid training strategy based on the framework's interpretability. Third, HiDeNN's combined rh-adaptivity is extended from 1D to 2D, with a new Jacobian-based criterion for adding nodes combining h- and r-adaptivity. From a deep learning perspective, adaptive mesh behavior through rh-adaptivity and the multigrid approach correspond to transfer learning, enabling FENNI to optimize the network's architecture dynamically during training. The framework's capabilities are demonstrated on 1D and 2D test cases, where its accuracy and computational cost are compared against an analytical solution and a classical FEM solver. On these cases, the multigrid training strategy drastically improves the training stage's efficiency and robustness. Finally, we introduce a variational loss within the EFENN framework, showing that it performs as well as energy-based losses and outperforms residual-based losses. This framework is extended to surrogate modeling over the parametric space in Part II.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Computer Science - Numerical Analysis,Mathematics - Numerical Analysis,Physics - Computational Physics},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/KECY4M9U/Škardová et al. - 2024 - Finite Element Neural Network Interpolation. Part I Interpretable and Adaptive Discretization for S.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/N263XKLI/2412.html}
 }
 
 @article{sononUnifiedLevelSet2012,
@@ -745,8 +1169,7 @@
   urldate = {2025-03-07},
   copyright = {http://www.springer.com/tdm},
   isbn = {978-1-4757-6357-7 978-1-4757-6355-3},
-  keywords = {Clustering,heterogeneous materials,image analysis,imaging techniques,materials science,mechanics,Simulation},
-  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/CMA2G4V4/Torquato - 2002 - Random Heterogeneous Materials.pdf}
+  keywords = {Clustering,heterogeneous materials,image analysis,imaging techniques,materials science,mechanics,Simulation}
 }
 
 @article{torreUseNeuralNetworks2024,
@@ -762,4 +1185,56 @@
   urldate = {2025-03-26},
   abstract = {The structural characterization is an essential task in the study of porous materials. To achieve reliable results, it requires to evaluate images with hundreds of pores. Current methods require large time amounts and are subjected to human errors and subjectivity. A completely automatic tool would not only speed up the process but also enhance its reliability and reproducibility. Therefore, the main objective of this article is the study of a deep-learning-based technique for the structural characterization of porous materials, through the use of a convolutional neural network. Several fine-tuned Mask R--CNN models are evaluated using different training configurations in four separate datasets each composed of numerous SEM images of diverse polymeric porous materials: closed-pore extruded polystyrene (XPS), polyurethane (PU), and poly(methyl methacrylate) (PMMA), and open-pore PU. Results prove the tool capable of providing very accurate results, equivalent to those achieved by time-consuming manual methods, in a matter of seconds.},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/VGEH7BMC/Torre et al. - 2024 - On the use of neural networks for the structural characterization of polymeric porous materials.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/4DW9Z4Y6/S0032386123009278.html}
+}
+
+@article{wangAccuratelyModelsRelationship2025,
+  title = {Accurately {{Models}} the {{Relationship Between Physical Response}} and {{Structure Using Kolmogorov}}--{{Arnold Network}}},
+  author = {Wang, Yang and Zhu, Changliang and Zhang, Shuzhe and Xiang, Changsheng and Gao, Zhibin and Zhu, Guimei and Sun, Jun and Ding, Xiangdong and Li, Baowen and Shen, Xiangying},
+  year = {2025},
+  journal = {Advanced Science},
+  volume = {12},
+  number = {12},
+  pages = {2413805},
+  issn = {2198-3844},
+  doi = {10.1002/advs.202413805},
+  urldate = {2025-03-31},
+  abstract = {Artificial intelligence (AI) in science is a key area of modern research. However, many current machine learning methods lack interpretability, making it difficult to grasp the physical mechanisms behind various phenomena, which hampers progress in related fields. This study focuses on the Poisson's ratio of a hexagonal lattice elastic network as it varies with structural deformation. By employing the Kolmogorov--Arnold Network (KAN), the transition of the network's Poisson's ratio from positive to negative as the hexagonal structural element shifts from a convex polygon to a concave polygon was accurately predicted. The KAN provides a clear mathematical framework that describes this transition, revealing the connection between the Poisson's ratio and the geometric properties of the hexagonal element, and accurately identifying the geometric parameters at which the Poisson's ratio equals zero. This work demonstrates the significant potential of the KAN network to clarify the mathematical relationships that underpin physical responses and structural behaviors.},
+  copyright = {{\copyright} 2025 The Author(s). Advanced Science published by Wiley-VCH GmbH},
+  langid = {english},
+  keywords = {Deep learning,Kolmogorov-Arnold Network,Mechanical property,Poisson's ratio},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/HKHS93CW/Wang et al. - 2025 - Accurately Models the Relationship Between Physical Response and Structure Using Kolmogorov–Arnold N.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/5PU6JCGT/advs.html}
+}
+
+@article{wangKolmogorovArnoldInformed2025,
+  title = {Kolmogorov--{{Arnold-Informed}} Neural Network: {{A}} Physics-Informed Deep Learning Framework for Solving Forward and Inverse Problems Based on {{Kolmogorov}}--{{Arnold Networks}}},
+  shorttitle = {Kolmogorov--{{Arnold-Informed}} Neural Network},
+  author = {Wang, Yizheng and Sun, Jia and Bai, Jinshuai and Anitescu, Cosmin and Eshaghi, Mohammad Sadegh and Zhuang, Xiaoying and Rabczuk, Timon and Liu, Yinghua},
+  year = {2025},
+  month = jan,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {433},
+  pages = {117518},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2024.117518},
+  urldate = {2025-03-31},
+  abstract = {AI for partial differential equations (PDEs) has garnered significant attention, particularly with the emergence of Physics-informed neural networks (PINNs). The recent advent of Kolmogorov--Arnold Network (KAN) indicates that there is potential to revisit and enhance the previously MLP-based PINNs. Compared to MLPs, KANs offer interpretability and require fewer parameters. PDEs can be described in various forms, such as strong form, energy form, and inverse form. While mathematically equivalent, these forms are not computationally equivalent, making the exploration of different PDE formulations significant in computational physics. Thus, we propose different PDE forms based on KAN instead of MLP, termed Kolmogorov--Arnold-Informed Neural Network (KINN) for solving forward and inverse problems. We systematically compare MLP and KAN in various numerical examples of PDEs, including multi-scale, singularity, stress concentration, nonlinear hyperelasticity, heterogeneous, and complex geometry problems. Our results demonstrate that KINN significantly outperforms MLP regarding accuracy and convergence speed for numerous PDEs in computational solid mechanics, except for the complex geometry problem. This highlights KINN's potential for more efficient and accurate PDE solutions in AI for PDEs.},
+  keywords = {AI for PDEs,AI for science,Computational mechanics,Kolmogorov-Arnold Networks,PINNs},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/4LVWNK2Q/Wang et al. - 2025 - Kolmogorov–Arnold-Informed neural network A physics-informed deep learning framework for solving fo.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/HMSVM7SR/S0045782524007722.html}
+}
+
+@article{yinInterfacingFiniteElements2022,
+  title = {Interfacing Finite Elements with Deep Neural Operators for Fast Multiscale Modeling of Mechanics Problems},
+  author = {Yin, Minglang and Zhang, Enrui and Yu, Yue and Karniadakis, George Em},
+  year = {2022},
+  month = dec,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  series = {A {{Special Issue}} in {{Honor}} of the {{Lifetime Achievements}} of {{J}}. {{Tinsley Oden}}},
+  volume = {402},
+  pages = {115027},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2022.115027},
+  urldate = {2025-03-31},
+  abstract = {Multiscale modeling is an effective approach for investigating multiphysics systems with largely disparate size features, where models with different resolutions or heterogeneous descriptions are coupled together for predicting the system's response. The solver with lower fidelity (coarse) is responsible for simulating domains with homogeneous features, whereas the expensive high-fidelity (fine) model describes microscopic features with refined discretization, often making the overall cost prohibitively high, especially for time-dependent problems. In this work, we explore the idea of multiscale modeling with machine learning and employ DeepONet, a neural operator, as an efficient surrogate of the expensive solver. DeepONet is trained offline using data acquired from the fine solver for learning the underlying and possibly unknown fine-scale dynamics. It is then coupled with standard PDE solvers for predicting the multiscale systems with new boundary/initial conditions in the coupling stage. The proposed framework significantly reduces the computational cost of multiscale simulations since the DeepONet inference cost is negligible, facilitating readily the incorporation of a plurality of interface conditions and coupling schemes. We present various benchmarks to assess the accuracy and efficiency, including static and time-dependent problems. We also demonstrate the feasibility of coupling of a continuum model (finite element methods, FEM) with a neural operator, serving as a surrogate of a particle system (Smoothed Particle Hydrodynamics, SPH), for predicting mechanical responses of anisotropic and hyperelastic materials. What makes this approach unique is that a well-trained over-parametrized DeepONet can generalize well and make predictions at a negligible cost.},
+  keywords = {Concurrent multiscale coupling,DeepONet,Domain decomposition,Finite element model,Machine learning,Neural operator},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/PPEL46ZW/Yin et al. - 2022 - Interfacing finite elements with deep neural operators for fast multiscale modeling of mechanics pro.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/7IBEVTXT/S0045782522002535.html}
 }

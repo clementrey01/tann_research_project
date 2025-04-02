@@ -421,7 +421,7 @@ class SpherePacking(BaseStructure):
         batch_size_factor = max(batch_size * size_factor, 100)
         batch_size_factor_2 = min(batch_size_factor, 5000)
         return torch.rand(
-            (batch_size_factor_2, len(self.domain_size)), dtype=torch.float32
+            (batch_size_factor_2, len(self.domain_size)), dtype=torch.float16
         ) * (self.domain_size - 2 * (radius + margin)) + (radius + margin)
 
     def check_overlap(

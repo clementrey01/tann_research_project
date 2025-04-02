@@ -4,7 +4,7 @@
     "domain_size": [1.0, 1.0],
     "resolution": [100, 100],
     "target_porosity": 0.3,
-    "max_attempts": 20,
+    "max_attempts": 10,
     "batch_size": 100,
     "margin": 5e-3,
     "size_distribution": {

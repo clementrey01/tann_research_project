@@ -117,7 +117,7 @@ class BaseStructure(ABC, Generic[T]):
 
         resolution : tuple[int, int] | tuple[int, int, int]
             Number of points in each dimension.
-        
+
         (Optional) logger: logging.Logger
             Logger initialized in main
 

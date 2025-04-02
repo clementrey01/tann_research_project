@@ -52,11 +52,11 @@ class BaseStructure(ABC, Generic[T]):
 
         if is_3d:
             self.domain_size = torch.tensor(
-                domain_size, dtype=torch.float32, device=self.device
+                domain_size, dtype=torch.float16, device=self.device
             )
         else:
             self.domain_size = torch.tensor(
-                domain_size[:2], dtype=torch.float32, device=self.device
+                domain_size[:2], dtype=torch.float16, device=self.device
             )
 
     @abstractmethod

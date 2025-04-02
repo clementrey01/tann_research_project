@@ -203,16 +203,55 @@ with domain size {params.domain_size}...",
             log_progress(logger, struct + 1, num_structures, "Generating structure")
             start_time = time.time()
 
+            # Initialize variables to track the best results
+            best_error = float("inf")
+            best_radii = None
+            best_centers = None
+            best_porosity = None
+
             # Generate structure with detailed debug logging
-            structure.generate(
-                size_distribution=params.size_distribution,
-                target_porosity=params.target_porosity,
-                max_attempts=params.max_attempts,
-                batch_size=params.batch_size,
-                move_factor=params.move_factor,
-                margin=params.margin,
-                logger=logger,
-            )
+            max_tries = 0
+            structure.porosity = 0
+
+            # Continue until the error is less than 10% or max_tries reaches 20
+
+            while max_tries < 20:
+                structure.generate(
+                    size_distribution=params.size_distribution,
+                    target_porosity=params.target_porosity,
+                    max_attempts=params.max_attempts,
+                    batch_size=params.batch_size,
+                    move_factor=params.move_factor,
+                    margin=params.margin,
+                    logger=logger,
+                )
+
+                error = abs(
+                    (structure.porosity - params.target_porosity)
+                    / params.target_porosity
+                )
+
+                # Check if the current error is the smallest encountered
+                if error < best_error:
+                    best_error = error
+                    best_radii = structure.radii  # Store the best radii
+                    best_centers = structure.centers  # Store the best centers
+                    best_porosity = structure.porosity
+
+                if error < 0.1:
+                    break
+
+                max_tries += 1
+
+            # Check if the maximum tries were reached
+            if max_tries == 20:
+                logger.error(
+                    "Maximum tries reached without achieving the desired error."
+                )
+
+            structure.radii = best_radii
+            structure.centers = best_centers
+            structure.porosity = best_porosity
 
             # Log generation results
             log_spacer(logger, 1)

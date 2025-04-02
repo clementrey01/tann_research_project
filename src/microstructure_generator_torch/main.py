@@ -216,6 +216,7 @@ with domain size {params.domain_size}...",
             structure.porosity = 0
 
             # Continue until the error is less than 20% or max_tries reaches 10
+
             while max_tries < 20:
                 structure.generate(
                     size_distribution=params.size_distribution,

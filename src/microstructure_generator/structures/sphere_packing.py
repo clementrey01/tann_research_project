@@ -12,7 +12,7 @@ import logging
 import scipy.stats as stats
 from scipy.spatial import KDTree
 from typing import TypeVar
-from .base_structure import BaseStructure
+from .base_structure import BaseStructure 
 
 KDTreeType = TypeVar("KDTreeType", bound=KDTree)
 
@@ -131,8 +131,10 @@ class SpherePacking(BaseStructure):
         total_sphere_volume = 0
 
         # Initialize arrays and spatial data structure
-        centers: list[list[float]] = []
-        radii: list[float] = []
+        centers = np.empty((0, dim))
+        radii = np.empty(0)
+        # centers: list[list[float]] = []
+        # radii: list[float] = []
 
         # Generate candidate radii based on distribution type
         candidate_radii = self._generate_radius_distribution(
@@ -171,6 +173,8 @@ class SpherePacking(BaseStructure):
             # Try to place the sphere using optimized approach
             placed = False
             attempts_left = max_attempts
+            consecutive_fails = 0
+            max_consecutive_fails = 50
 
             while not placed and attempts_left > 0:
                 # Generate batches of positions for parallel checking
@@ -178,103 +182,76 @@ class SpherePacking(BaseStructure):
                 attempts_left -= batch_attempts
 
                 # Generate random centers for this batch
-                batch_centers = self._generate_batch_centers(
-                    radius, batch_attempts, margin
+                batch_centers = np.random.uniform(
+                    low=radius + margin,
+                    high=np.array(self.domain_size[:dim]) - (radius + margin),
+                    size=(batch_attempts, dim),
                 )
 
                 # Check for overlaps
-                # Find first non-overlapping position
-                for position in batch_centers:
-                    # If overlap found, use the next one
-                    overlap = self.check_overlap(
-                        position, radius, centers, radii, max_radius, margin
+                if len(centers) > 0:
+                    distances = np.linalg.norm(
+                        batch_centers[:, np.newaxis, :] - centers[np.newaxis, :, :],
+                        axis=2,
                     )
-                    if overlap:
-                        continue
+                    overlap_mask = np.any(distances < (radius + radii + margin), axis=1)
+                else:
+                    overlap_mask = np.zeros(batch_attempts, dtype=bool)
 
-                    # Add the new position
-                    centers.append(position)
-                    radii.append(radius)
-
+                # Find first non-overlapping position
+                non_overlap_indices = np.where(~overlap_mask)[0]
+                if len(non_overlap_indices) > 0:
+                    first_valid_index = non_overlap_indices[0]
+                    centers = np.vstack([centers, batch_centers[first_valid_index]])
+                    radii = np.append(radii, radius)
                     total_sphere_volume += sphere_volume
                     placed = True
-                    break
 
             # If we couldn't place this radius, continue to the next one
             if not placed:
+                consecutive_fails += 1
+                if consecutive_fails >= max_consecutive_fails:
+                    break
                 continue
 
         # Update class attributes
-        self.centers = np.array(centers)
-        self.radii = np.array(radii)
+        self.centers = centers
+        self.radii = radii
         self.porosity = total_sphere_volume / domain_volume
 
+        #         # Generate random centers for this batch
+        #         batch_centers = self._generate_batch_centers(
+        #             radius, batch_attempts, margin
+        #         )
+
+        #         # Check for overlaps
+        #         # Find first non-overlapping position
+        #         for position in batch_centers:
+        #             # If overlap found, use the next one
+        #             overlap = self.check_overlap(
+        #                 position, radius, centers, radii, max_radius, margin
+        #             )
+        #             if overlap:
+        #                 continue
+
+        #             # Add the new position
+        #             centers.append(position)
+        #             radii.append(radius)
+
+        #             total_sphere_volume += sphere_volume
+        #             placed = True
+        #             break
+
+        #     # If we couldn't place this radius, continue to the next one
+        #     if not placed:
+        #         continue
+
+        # # Update class attributes
+        # self.centers = np.array(centers)
+        # self.radii = np.array(radii)
+        # self.porosity = total_sphere_volume / domain_volume
+
         return self.centers, self.radii
-
-    def assign_material_and_zone(
-        self,
-        grid: np.ndarray,
-        resolution: tuple[int, int] | tuple[int, int, int],
-        *args,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """
-        Assign material and zone information to each point in the grid.
-
-        Parameters:
-        -----------
-        grid : numpy.ndarray
-            Array of points in the domain.
-
-        resolution : tuple[int, int] | tuple[int, int, int]
-            Number of points in each dimension.
-
-        (Optional) logger: logging.Logger
-            Logger initialized in main
-
-        Returns:
-        --------
-        material_data: numpy.ndarray
-            Material ID for each grid point (1=matrix, 2=pore).
-
-        zone_data: numpy.ndarray
-            Zone ID for each grid point (1=matrix, 2=pore).
-        """
-
-        logger = None
-        for arg in args:
-            if isinstance(arg, logging.Logger):
-                logger = arg
-            break
-
-        if self.centers is None or self.radii is None:
-            if logger is not None:
-                logger.error("Can't assign material and zone if no packing")
-            raise ValueError("Sphere packing not generated yet.")
-
-        # Initialize arrays
-        material_data_ = np.ones(len(grid), dtype=int)  # Matrix by default
-        zone_data_ = np.ones(len(grid), dtype=int)  # Matrix by default
-
-        # Find grid points inside each sphere
-        for i, center in enumerate(self.centers):
-            # Find grid points inside the sphere
-            dist = np.linalg.norm(grid - center, axis=1)
-            inside = dist < self.radii[i]
-
-            # Update material and zone data
-            material_data_[inside] = 2  # Pore = 1
-            zone_data_[inside] = 1  # Unique ID per sphere
-
-        # Reshape to match the grid resolution
-        reshaped_material = material_data_.reshape(
-            resolution, order="F"
-        )  # type : ignore
-        reshaped_zone = zone_data_.reshape(resolution, order="F")  # type : ignore
-
-        material_data = reshaped_material
-        zone_data = reshaped_zone
-
-        return material_data, zone_data
 
     def _generate_radius_distribution(
         self,
@@ -493,6 +470,71 @@ class SpherePacking(BaseStructure):
         # Check overlap condition
         overlap_mask = distances < (radius + radii_array + margin)
         return bool(np.any(overlap_mask))
+
+    def assign_material_and_zone(
+        self,
+        grid: np.ndarray,
+        resolution: tuple[int, int] | tuple[int, int, int],
+        *args,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """
+        Assign material and zone information to each point in the grid.
+
+        Parameters:
+        -----------
+        grid : numpy.ndarray
+            Array of points in the domain.
+
+        resolution : tuple[int, int] | tuple[int, int, int]
+            Number of points in each dimension.
+
+        (Optional) logger: logging.Logger
+            Logger initialized in main
+
+        Returns:
+        --------
+        material_data: numpy.ndarray
+            Material ID for each grid point (1=matrix, 2=pore).
+
+        zone_data: numpy.ndarray
+            Zone ID for each grid point (1=matrix, 2=pore).
+        """
+
+        logger = None
+        for arg in args:
+            if isinstance(arg, logging.Logger):
+                logger = arg
+            break
+
+        if self.centers is None or self.radii is None:
+            if logger is not None:
+                logger.error("Can't assign material and zone if no packing")
+            raise ValueError("Sphere packing not generated yet.")
+
+        # Initialize arrays
+        material_data_ = np.ones(len(grid), dtype=int)  # Matrix by default
+        zone_data_ = np.ones(len(grid), dtype=int)  # Matrix by default
+
+        # Find grid points inside each sphere
+        for i, center in enumerate(self.centers):
+            # Find grid points inside the sphere
+            dist = np.linalg.norm(grid - center, axis=1)
+            inside = dist < self.radii[i]
+
+            # Update material and zone data
+            material_data_[inside] = 2  # Pore = 1
+            zone_data_[inside] = 1  # Unique ID per sphere
+
+        # Reshape to match the grid resolution
+        reshaped_material = material_data_.reshape(
+            resolution, order="F"
+        )  # type : ignore
+        reshaped_zone = zone_data_.reshape(resolution, order="F")  # type : ignore
+
+        material_data = reshaped_material
+        zone_data = reshaped_zone
+
+        return material_data, zone_data
 
     def visualize(self) -> dict:
         """
