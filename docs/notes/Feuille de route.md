@@ -6,10 +6,25 @@
 
 # À faire
 
+### Apprendre l'IA
+
+- [ ] Aprendre fonction $f(x)=ax^2$ avec simple ANN (fonction cout avec ça) (a cst)
+- [ ] Avec autograd, trouver $\frac{df}{dx} = 2ax$
+- [ ] Ensuite, utiliser seulement la dérivée $\frac{df}{dx}$ dans la fonction de coût (on ne peut pas tout le temps accéder à l'énergie)
+- [ ] Puis ajouter du bruit entre autres (bruit gaussien, $\mathcal{N}(0,1)$)
+- [ ] Ensuite, calculer la dérivée seconde $\frac{d^2 f}{dx^2}$ pour retrouver le module d'Young $\mathbb{C}$ 
+- [ ] Ensuite, essayer avec les ANNs convexes (voir Flascher), les TANNs (les adapter en convexe) ==> Discuter de la formulation en Generalized standard materials (utilisée pour Euclid et GSMN, pas pour TANNs)
+- [ ] Passer en 2D, 3D, et faire la suite (ci-dessous)
+
+### Interfacer avec la FFT
+
+- [ ] Voir les articles de poroélasicité par ML
+- [ ] Faire un calcul FFT avec bloc homogène, entraîner le modèle TANN pour vérifier qu'il correspond au modèle
+- [ ] Ensuite tester avec cercles de différentes tailles
 - [x] Finir le code de génération de microstructures
 	- [x] Vérifier si les rayons suivent la bonne loi avec beaucoup d'essais (voir si min radius utile pour lognormal). Faire une jolie étude sérieuse
 - [x] Se renseigner sur les différents codes de génération de microstructure
-- [ ] Voir s'il existe un code de DIC/DVC qui prend en compte la déformation réelle de la structure (flambage, etc)
+- [x] Voir s'il existe un code de DIC/DVC qui prend en compte la déformation réelle de la structure (flambage, etc)
 - [ ] Travailler avec Amitex
 	- [ ] Vérifier algo, comment marche la convergence, que font les fichiers std et mstd. Vérifier pertinence et convergence de l'algo.
 	- [ ] Définir algo chargement aléatoire (script python -> XML puis script sh qui call python)

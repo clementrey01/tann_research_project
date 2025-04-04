@@ -230,6 +230,22 @@
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/63AKC83S/Elmoutaouakkil et al. - 2003 - Three-dimensional quantitative analysis of polymer foams from synchrotron radiation x-ray microtomog.pdf}
 }
 
+@article{flaschelAutomatedDiscoveryGeneralized2023,
+  title = {Automated Discovery of Generalized Standard Material Models with {{EUCLID}}},
+  author = {Flaschel, Moritz and Kumar, Siddhant and De Lorenzis, Laura},
+  year = {2023},
+  month = feb,
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {405},
+  pages = {115867},
+  issn = {0045-7825},
+  doi = {10.1016/j.cma.2022.115867},
+  urldate = {2025-04-04},
+  abstract = {We extend the scope of our recently developed approach for unsupervised automated discovery of material laws (denoted as EUCLID) to the general case of a material belonging to an unknown class of constitutive behavior. To this end, we leverage the theory of generalized standard materials, which encompasses a plethora of important constitutive classes including elasticity, viscosity, plasticity and arbitrary combinations thereof. We show that, based only on full-field kinematic measurements and net reaction forces, EUCLID is able to automatically discover the two scalar thermodynamic potentials, namely, the Helmholtz free energy and the dissipation potential, which completely define the behavior of generalized standard materials. The a priori enforced constraint of convexity on these potentials guarantees by construction stability and thermodynamic consistency of the discovered model; balance of linear momentum acts as a fundamental constraint to replace the availability of stress--strain labeled pairs; sparsity promoting regularization enables the automatic selection of a small subset from a possibly large number of candidate model features and thus leads to a parsimonious, i.e., simple and interpretable, model. Importantly, since model features go hand in hand with the correspondingly active internal variables, sparse regression automatically induces a parsimonious selection of the few internal variables needed for an accurate but simple description of the material behavior. A fully automatic procedure leads to the selection of the hyperparameter controlling the weight of the sparsity promoting regularization term, in order to strike a user-defined balance between model accuracy and simplicity. By testing the method on synthetic data including artificial noise, we demonstrate that EUCLID is able to automatically discover the true hidden material model from a large catalogue of constitutive classes, including elasticity, viscoelasticity, elastoplasticity, viscoplasticity, isotropic and kinematic hardening.},
+  keywords = {Constitutive models,Generalized standard materials,Interpretable models,Inverse problems,Sparse regression,Unsupervised learning},
+  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/MLXIK2ZW/Flaschel et al. - 2023 - Automated discovery of generalized standard material models with EUCLID.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/BWYEM2M6/S0045782522008234.html}
+}
+
 @article{flaschelConvexNeuralNetworks2025,
   title = {Convex Neural Networks Learn Generalized Standard Material Models},
   author = {Flaschel, Moritz and Steinmann, Paul and De Lorenzis, Laura and Kuhl, Ellen},
@@ -736,25 +752,6 @@
   doi = {10.1016/j.jmps.2023.105245},
   abstract = {Data-driven and deep learning approaches have demonstrated to have the potential of replacing classical constitutive models for complex materials, displaying path-dependency and possessing multiple inherent scales. Yet, the necessity of structuring constitutive models with an incremental formulation has given rise to data-driven approaches where physical quantities, e.g. deformation, blend with artificial, non-physical ones, such as the increments in deformation and time. Neural networks and the consequent constitutive models depend, thus, on the particular incremental formulation, fail in identifying material representations locally in time, and suffer from poor generalization. Herein, we propose a new approach which allows, for the first time, to decouple the material representation from the incremental formulation. Inspired by the Thermodynamics-based Artificial Neural Networks (TANN) and the theory of the internal variables, the evolution TANN (eTANN) are continuous-time and, therefore, independent of the aforementioned artificial quantities. Key feature of the proposed approach is the identification of the evolution equations of the internal variables in the form of ordinary differential equations, rather than in an incremental discrete-time form. In this work, we focus attention to juxtapose and show how the various general notions of solid mechanics are implemented in eTANN. The laws of thermodynamics are hardwired in the structure of the network and allow predictions which are always consistent, independently of the range of the training dataset. Inspired by previous works, we propose a methodology that allows to identify, from data and first principles, admissible sets of internal variables from the microscopic fields in complex materials. The capabilities as well as the scalability of the proposed approach are demonstrated through several applications involving a broad spectrum of complex material behaviors, from plasticity to damage and viscosity (and combination of them). Finally, we show that the proposed approach can be used to speed-up state-of-the-art multiscale analyses, by virtue of asymptotic homogenization. eTANN provide excellent results compared to detailed fine-scale simulations and offer the possibility not only to describe the average macroscopic material behavior, but also micromechanical, complex mechanisms.},
   file = {/home/clement/snap/zotero-snap/common/Zotero/storage/ZJPHKNBD/Masi et Stefanou - 2023 - Evolution TANN and the identification of internal variables and evolution equations in solid mechani.pdf}
-}
-
-@article{masiMultiscaleModelingInelastic2022,
-  title = {Multiscale Modeling of Inelastic Materials with {{Thermodynamics-based Artificial Neural Networks}} ({{TANN}})},
-  author = {Masi, Filippo and Stefanou, Ioannis},
-  year = {2022},
-  month = aug,
-  journal = {Computer Methods in Applied Mechanics and Engineering},
-  volume = {398},
-  eprint = {2108.13137},
-  primaryclass = {cond-mat},
-  pages = {115190},
-  issn = {00457825},
-  doi = {10.1016/j.cma.2022.115190},
-  urldate = {2025-03-17},
-  abstract = {The mechanical behavior of inelastic materials with microstructure is very complex and hard to grasp with heuristic, empirical constitutive models. For this purpose, multiscale, homogenization approaches are often used for performing reliable, accurate predictions of the macroscopic mechanical behavior of solids and structures. Nevertheless, the calculation cost of such approaches is extremely high and prohibitive for real-scale applications involving inelastic materials. Here, we propose the so-called Thermodynamics-based Artificial Neural Networks (TANN) for the constitutive modeling of materials with inelastic and complex microstructure. Our approach integrates thermodynamics-aware dimensionality reduction techniques and thermodynamics-based deep neural networks to identify, in an autonomous way, the constitutive laws and discover the internal state variables of complex inelastic materials. The efficiency and accuracy of TANN in predicting the average and local stress-strain response, the free-energy and the dissipation rate is demonstrated for both regular and perturbed two- and three-dimensional lattice microstructures in inelasticity. TANN manage to identify the internal state variables that characterize the inelastic deformation of the complex microstructural fields. These internal state variables are then used to reconstruct the microdeformation fields of the microstructure at a given state. Finally, a double-scale homogenization scheme (FEMxTANN) is used to solve a large scale boundary value problem. The high performance of the homogenized model using TANN is illustrated through detailed comparisons with microstructural calculations at large scale. An excellent agreement is shown for a variety of monotonous and cyclic stress-strain paths.},
-  archiveprefix = {arXiv},
-  keywords = {Computer Science - Computational Engineering Finance and Science,Computer Science - Machine Learning,Condensed Matter - Materials Science,Physics - Computational Physics},
-  file = {/home/clement/snap/zotero-snap/common/Zotero/storage/DEXH2IP9/Masi et Stefanou - 2022 - Multiscale modeling of inelastic materials with Thermodynamics-based Artificial Neural Networks (TAN.pdf;/home/clement/snap/zotero-snap/common/Zotero/storage/2DPQ5KPI/2108.html}
 }
 
 @article{masiMultiscaleModelingInelastic2022a,
