@@ -8,105 +8,49 @@
         "type": "tabs",
         "children": [
           {
-            "id": "632dbc0de962b5d7",
+            "id": "958ae7139c1a21ec",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "literature_notes/fuhgReviewDataDrivenConstitutive2024.md",
+                "file": "notes/Feuille de route.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "fuhgReviewDataDrivenConstitutive2024"
+              "title": "Feuille de route"
             }
           },
           {
-            "id": "3d84264716017ef6",
+            "id": "35347b2d32600c32",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "notes/Current microstructure generators.md",
+                "file": "notes/Questions Ludovic.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Current microstructure generators"
+              "title": "Questions Ludovic"
             }
           },
           {
-            "id": "036e8608a52b3e1b",
+            "id": "3be04509ffa5522b",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "notes/Current neural networks.md",
+                "file": "notes/Ideas for the structure.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Current neural networks"
-            }
-          },
-          {
-            "id": "4685dc91f499468e",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "notes/Gemini Basis functions for representing functions in KAN networks.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Gemini Basis functions for representing functions in KAN networks"
-            }
-          },
-          {
-            "id": "d70c7fe9973daff1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "literature_notes/flaschelConvexNeuralNetworks2025.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "flaschelConvexNeuralNetworks2025"
-            }
-          },
-          {
-            "id": "861d27442dfa47e4",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "literature_notes/masiEvolutionTANNIdentification2023.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "masiEvolutionTANNIdentification2023"
-            }
-          },
-          {
-            "id": "1fe71898e8aa4ebf",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "literature_notes/flaschelAutomatedDiscoveryGeneralized2023.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "flaschelAutomatedDiscoveryGeneralized2023"
+              "title": "Ideas for the structure"
             }
           }
         ],
-        "currentTab": 6
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -263,27 +207,34 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "1fe71898e8aa4ebf",
+  "active": "3be04509ffa5522b",
   "lastOpenFiles": [
-    "literature_notes/masiEvolutionTANNIdentification2023.md",
-    "literature_notes/flaschelConvexNeuralNetworks2025.md",
-    "literature_notes/flaschelAutomatedDiscoveryGeneralized2023.md",
-    "Untitled.md",
-    "literature_notes/masiThermodynamicsbasedArtificialNeural2021a.md",
-    "notes/image-analysis.md",
-    "literature_notes/sahaPredictionLocalElastoplastic2024.md",
-    "literature_notes/fuhgReviewDataDrivenConstitutive2024.md",
+    "literature_notes/loiseauFormulationAnisotropicDamage2023.md",
+    "notes/Ideas for the structure.md",
     "notes/Feuille de route.md",
-    "notes/Current neural networks.md",
-    "notes/Gemini Basis functions for representing functions in KAN networks.md",
+    "literature_notes/fuhgReviewDataDrivenConstitutive2024.md",
     "notes/Current microstructure generators.md",
+    "notes/Current neural networks.md",
+    "notes/Questions Ludovic.md",
+    "literature_notes/piunnoPODTANNApproachMultiscale2025.md",
+    "literature_notes/mccullochSparseRegressionLregularization2024.md",
+    "literature_notes/lindenNeuralNetworksMeet2023.md",
+    "literature_notes/fuhgLearningHyperelasticAnisotropy2022.md",
+    "literature_notes/linkaNewFamilyConstitutive2023.md",
+    "literature_notes/fuhgExtremeSparsificationPhysicsaugmented2024.md",
+    "literature_notes/benadyPhysicsaugmentedNeuralNetworks.md",
+    "literature_notes/flaschelAutomatedDiscoveryGeneralized2023.md",
+    "literature_notes/flaschelConvexNeuralNetworks2025.md",
+    "notes/numerical_simulations.md",
+    "FFT-based BVP.md",
+    "literature_notes/masiNeuralIntegrationConstitutive2024.md",
+    "notes/image-analysis.md",
+    "notes/Gemini Basis functions for representing functions in KAN networks.md",
+    "literature_notes/masiEvolutionTANNIdentification2023.md",
+    "literature_notes/masiThermodynamicsbasedArtificialNeural2021a.md",
+    "literature_notes/sahaPredictionLocalElastoplastic2024.md",
     "notes/Gemini Integrating KAN into TANN.md",
     "notes/Microstructure generator.md",
-    "literature_notes/henkesThreedimensionalMicrostructureGeneration2022.md",
-    "literature_notes/generaleInverseStochasticMicrostructure2024.md",
-    "literature_notes/gaoUltraefficientReconstruction3D2021.md",
-    "literature_notes/eisenhardtSurrogateMaterialMicrostructure.md",
-    "literature_notes/bargmannGeneration3DRepresentative2018.md",
     "bibliography.bib",
     "synchrotron bib/bib today/patterson2015.pdf",
     "synchrotron bib/bib today/1-s2.0-S135964540600752X-main.pdf",
@@ -293,13 +244,6 @@
     "synchrotron bib/multiscale_analysis.pdf",
     "synchrotron bib/morpholibj.pdf",
     "synchrotron bib/in_situ_analysis.pdf",
-    "synchrotron bib/correlation_cell_wall.pdf",
-    "notes/numerical_simulations.md",
-    "literature_notes/robertsonLocalGlobalDecompositions2023.md",
-    "literature_notes/Untitled.md",
-    "Dataview.md",
-    "zotero/literature_notes_template.md",
-    "advanced-research-workflow.md",
-    "literature_notes_template_2.md"
+    "synchrotron bib/correlation_cell_wall.pdf"
   ]
 }

@@ -33,13 +33,14 @@ Encode physical laws whose evolution can be described by PDEs.
 #### Advantages
 
 - **Physically interpretable !!** without the need of a physically interpretable network
-- Ensures the respect of a predefined PDE
+- Promotes the respect of a predefined PDE
 - (A priori) only targets loss function ==> Freedom to choose a model (?)
 - Can recover physical laws by learning the PDE model parameters
 
 #### Drawbacks
 
 - Need to know the equation - not easy for complex materials, path dependency, multiscale (?)
+- PDE only defined in the loss function ==> No guarantee
 
 #### Precautions
 
@@ -102,8 +103,6 @@ Three models :
 # UNETS
 
 # (EFENN / FENNI)
-
-
 
 
 

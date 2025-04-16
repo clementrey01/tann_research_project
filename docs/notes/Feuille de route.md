@@ -10,17 +10,19 @@
 
 - [ ] Aprendre fonction $f(x)=ax^2$ avec simple ANN (fonction cout avec ça) (a cst)
 - [ ] Avec autograd, trouver $\frac{df}{dx} = 2ax$
-- [ ] Ensuite, utiliser seulement la dérivée $\frac{df}{dx}$ dans la fonction de coût (on ne peut pas tout le temps accéder à l'énergie)
-- [ ] Puis ajouter du bruit entre autres (bruit gaussien, $\mathcal{N}(0,1)$)
+- [ ] Ensuite, utiliser seulement la dérivée $\frac{df}{dx}$ dans la fonction de coût (on ne peut pas tout le temps accéder à l'énergie, on est souvent limité à $\partial f$ 
+- [ ] Puis ajouter du bruit entre autres (bruit gaussien, tel que $y = f(x) + \mathcal{N}(0, \sigma)$ 
 - [ ] Ensuite, calculer la dérivée seconde $\frac{d^2 f}{dx^2}$ pour retrouver le module d'Young $\mathbb{C}$ 
-- [ ] Ensuite, essayer avec les ANNs convexes (voir Flascher), les TANNs (les adapter en convexe) ==> Discuter de la formulation en Generalized standard materials (utilisée pour Euclid et GSMN, pas pour TANNs)
+- [ ] Ensuite, essayer avec les ANNs convexes (voir [@flaschelConvexNeuralNetworks2025]) les TANNs (adapter [@masiEvolutionTANNIdentification2023] ou [@piunnoPODTANNApproachMultiscale2025] ou masi 2024) ==> Discuter de la formulation en Generalized standard materials (utilisée pour Euclid et GSMN, pas pour TANNs)
 - [ ] Passer en 2D, 3D, et faire la suite (ci-dessous)
 
 ### Interfacer avec la FFT
 
-- [ ] Voir les articles de poroélasicité par ML
+- [ ] Voir les articles de poroélasicité par ML (Kondo Dormieux Ulm poroelasticity)
 - [ ] Faire un calcul FFT avec bloc homogène, entraîner le modèle TANN pour vérifier qu'il correspond au modèle
 - [ ] Ensuite tester avec cercles de différentes tailles
+- [ ] Vérifier la valeur de $\sigma$ (bruit) en fonction de la technologie expérimentale utilisée (DIC, etc) [@masiThermodynamicsbasedArtificialNeural2021a]
+- [ ] Regarder le denoising, pour voir si on ne peut pas débruiter le signal avant de le passer dans l'IA (temporal Savitzky-Golay denoising [@flaschelAutomatedDiscoveryGeneralized2023])
 - [x] Finir le code de génération de microstructures
 	- [x] Vérifier si les rayons suivent la bonne loi avec beaucoup d'essais (voir si min radius utile pour lognormal). Faire une jolie étude sérieuse
 - [x] Se renseigner sur les différents codes de génération de microstructure
