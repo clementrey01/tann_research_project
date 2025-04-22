@@ -50,3 +50,13 @@ Authors: " Linden Lennart , Klein Dominik K. , Kalina Karl A. , Brummund Jörg ,
 # Notes
 
 - Should use their framework if using hyperelasticity
+
+# Guidelines
+
+- Objective strain measures easily violate polyconvexity conditions (but [@thakolkaranNNEUCLIDDeeplearningHyperelasticity2022] say it's fine to not enforce polyconvexity, as a neural network convex on an objective measure is locally convex wrt F so stable while able to predict non-uniqueness in solutions. Yet [@thakolkaranCanKANCANs2025] from the same authors say they use (new) fully polyconvex invariants)
+- Normalization conditions (P(F=I) = 0, W(F=I) = 0) used in [@thakolkaranNNEUCLIDDeeplearningHyperelasticity2022] are apparently not polyconvex. But the ones used in [@thakolkaranCanKANCANs2025] are ? maybe
+- Growth conditions are important : $\psi \rightarrow \infty$ as $J \rightarrow 0^+$ and $J \rightarrow \infty$ . They use an additional term $\psi^{growth} = \left( J + \frac{1}{J} -2 \right)^2$ 
+- some material symmetries make polyconvex energy impossible
+- formulating the hyperelastic potential in terms of invariants of the right Cauchy–Green tensor implies symmetry of the Cauchy stress tensor σ, which ensures the conservation of angular momentum
+- If using J as an additional invariant (argument of polyconvexity), the activation functions of the first layer only have to be convex wrt J, not nondecreasing ==> Using also a negative J (like -2J) 
+- + tons of small tips in the annex

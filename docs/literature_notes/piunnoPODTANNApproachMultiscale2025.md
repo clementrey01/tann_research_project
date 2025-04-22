@@ -46,12 +46,32 @@ Authors: " Piunno Giovanni , Stefanou Ioannis , Jommi Cristina ,"
 >.
 > 
 # Notes
->.
+
+The POD modes are decomposed like this : 
+$$
+S \sim \hat{S} = \Phi Z 
+$$
+with $\Phi$ n time-invariant, spatially varying fields, and $Z$ the ISV matrix, space-independent, whose columns represent the coefficients of $\Phi$ at each snapshot.
+
+The knowledge of $Z$ by POD allows also to know $\dot{Z}$ , not needing a dissipation NN.
+
+A representative unit cell is modeled. At the entry of the model are the macroscopic strain, the ISV and their time derivative. 
+
+The model has one layer.
+
+It uses supervised training : the internal coordinates are 
+$$
+\chi = [\varepsilon_i^{el}, \varepsilon_i^{pl}, J_{2,max}^{pl}]
+$$
+Which make in total 13 coordinates and represent the complete state of the system at any time.
+
+They use free energy as the reconstruction error :
+$$
+err_{\psi}(t) = \frac{\psi(t) - \bar{\psi}(t)}{\psi_{mean}}
+$$
+The dataset is built with random increments.
 
 
-# Annotations%% begin annotations %%
-
-
-%% end annotations %%
-
-%% Import Date: 2025-04-15T00:00:07.833+02:00 %%
+## Remarks
+- Non objectivity of the representation
+- Technically, a bit of negative dissipation at some points

@@ -48,6 +48,7 @@ $$\frac{dz}{dt} = f(z, \varepsilon, \theta)$$
 - Uses GELU ==> 2 times differentiable activation function
 - No need to know internal coordinates, automatically found by internal coordinates
 - Promotes sparsity of internal variables by $\ell_1$ regularization in VAE and in $\psi$ network input of internal variables
+- Uses pseudo $\ell_1-\ell_2$ norm : $$\||x|| = \left \{ \begin{array}{ll} |x| - \frac{\delta}{2} \; if \; |x| > \delta \\ \frac{x^2}{2\delta} \; else\end{array} \right . $$
 
 ##### Limitations
 - More computationally expensive (another NN), requires some data
@@ -55,9 +56,3 @@ $$\frac{dz}{dt} = f(z, \varepsilon, \theta)$$
 - Cannot capture well non-smooth behaviours like rate independent plasticity
 - Not really interpretable, especially internal coordinates
 
-# Annotations%% begin annotations %%
-
-
-%% end annotations %%
-
-%% Import Date: 2025-04-04T13:47:22.519+02:00 %%
