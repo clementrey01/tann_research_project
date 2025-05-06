@@ -1,0 +1,2043 @@
+---
+title: "Réseaux de neurones convexes"
+# subtitle: "Create beautiful interactive slide decks with Reveal.js"
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      buttons: false
+    preview-links: true
+    # logo: images/quarto.png
+    # css: styles.css
+    # footer: '[https://{{< meta prerelease-subdomain >}}quarto.org](https://{{< meta prerelease-subdomain >}}quarto.org)'
+# resources:
+#   - demo.pdf
+---
+
+# Plan
+
+Le plan de la présentation est le suivant :
+
+::: {.fragment .fade-in-then-semi-out}
+- Présenter les réseaux de neurones convexes, les invariants, l'architecture, la fonction coût
+:::
+::: {.fragment .fade-in-then-semi-out}
+- Parler des problèmes aux limites, FFT/FEM, homogénéisation, SRVE
+:::
+::: {.fragment .fade-in-then-semi-out}
+- Préparation des données, nettoyage, ajout/réduction du bruit
+:::
+::: {.fragment .fade-in}
+- Validation du modèle
+:::
+
+# Réseaux de neurones convexes pour la mécanique
+
+## Plan {.scrollable}
+
+1. Structure des réseaux convexes
+2. Description thermodynamique et variables internes
+3. Conditions sur psi et polyconvexité
+4. Invariants, objectivité et bijectivité
+5. Physique de $\psi$
+6. Initialisation, transfer learning
+7. Fonction coût
+8. Apprentissage (non) supervisé
+9. Convergence et learning rate
+10. Notes
+
+## Opérations sur les fonctions convexes {.scrollable}
+
+Soient $(f_i)_{1 \leq i \leq N} \in \mathcal{C}^0 (\mathbb{R})$ une suite de N fonctions continues à valeur dans $\mathbb{R}$. Alors on a : 
+
+::: panel-tabset
+
+### Addition
+
+Si $(f_i)$ sont convexes dans $\mathbb{R}$, alors :
+
+$$\forall (a_i) \geq 0, g = \sum_i^N a_i f_i \; \text{est convexe}$$
+
+### Composition
+
+- Si $g$ est une fonction convexe et $(f_i)$ sont convexes et croissantes, alors $f_N \circ \cdots \circ f_1 \circ g$ est convexe.
+- Si $g$ est une fonction concave et $(f_i)$ sont convexes et décroissantes, alors $f_N \circ \cdots \circ f_1 \circ g$ est convexe.
+
+### Composition d'additions
+
+Soit $f \in \mathcal{C}^0 (\mathbb{R})$. Soient $(w_i)_{1 \leq i \leq N}$ et $(b_i)_{1 \leq i \leq N}$ deux suites de N nombres réels, avec $(w_i)$ les poids et $(b_i)$ les biais. Alors : 
+
+$$f_{NN} (x) = f(w_Nf(\cdots f(w_0 x + b_0)\cdots ) + b_N)$$
+
+est convexe dans $\mathbb{R}$ si et seulement si :
+
+- f est convexe et croissante sur $\mathbb{R}$, soit $$f'(x) \geq 0, \; f''(x) \geq 0 \; \; \forall \; x \in \mathbb{R}$$
+- Les poids $(w_i)$ sont positifs, soit $w_1, \cdots, w_N \geq 0$
+
+Il n'y a aucune condition sur les biais.
+
+:::
+
+::: footer
+https://en.wikipedia.org/wiki/Convex_function
+:::
+
+
+## Structure des réseaux {.scrollable}
+
+::: panel-tabset
+
+### ICNN
+
+**Input Convex Neural Networks** : réseaux convexes par rapport à leurs arguments.
+
+<br>
+**Article fondateur** : Amos, B., Xu, L., Kolter, J.Z., Input Convex Neural Networks, _Proceedings of the 34th International Conference on Machine Learning_,  Sydney, Australia (2017)
+
+<br>
+
+#### Structure
+
+![Flaschel, M., Steinmann, P., De Lorenzis, L. & Kuhl, E. Convex neural networks learn generalized standard material models. _Journal of the Mechanics and Physics of Solids_ **106103** (2025)](images/ICNN.png)
+
+
+Soit un réseau de neurones à $N+1$ couches $(z_l)_{0 \leq l \leq N}$. Alors ce réseau est convexe par rapport à ses arguments si :
+
+
+$$
+\begin{gather*}
+z_0 : \mathbf{x}_0 \mapsto s(\mathbf{W}_i \mathbf{x}_0 + \mathbf{b}_0) \\
+z_l : \{\mathbf{x}_0, \mathbf{x}_l\} \mapsto s(\mathbf{W}_i^+ \mathbf{x}_i + \mathbf{W}_i \mathbf{x}_0 + \mathbf{b}_i)
+\end{gather*}
+$$
+
+
+avec :
+
+- s une _fonction d'activation_ continue, convexe et croissante dans $\mathbb{R}$
+- $\mathbf{W}_i \mathbf{x}_0$ une _couche de passage_ (en anglais _passthrough layer_), qui est fonctionnellement un biais donc sans condition, soit $\mathbf{W}_i \in \mathbb{R}$
+- $\mathbf{W}_i^+$ des poids positifs, pour respecter la composition de fonctions convexes et croissantes.
+
+En général, le réseau est entraîné par le gradient de la sortie par rapport à l'entrée, donc la fonction s doit être $\mathcal{C}^1$
+
+De plus, dans le cas particulier des réseaux de neurones contraints thermodynamiquement, la performance du réseau est mesurée par le gradient de la sortie par rapport à l'entrée (entraînement de Sobolev, Vlassis et al. 2021). Ainsi **la fonction s est de classe** $\mathcal{C}^2$.
+
+<br>
+
+Dans la pratique, s est la fonction Softplus, Softplus square, ou une spline convexe (convex KANs)
+
+
+
+### Softplus
+
+La fonction d'activation de classe $\mathcal{C}^2$, convexe et croissante sur $\mathbb{R}$, généralement utilisée pour les ICNN est la fonction **Softplus** définie de la manière suivante : 
+
+$$
+\begin{gather*}
+Softplus : x \mapsto \frac{1}{\beta} ln(1 + exp(\beta x)) \\
+\text{avec} \;  \lim_{\beta \to +\infty} Softplus = ReLU
+\end{gather*}
+$$
+
+![Comparaison des fonctions Softplus et ReLU pour différentes valeurs de $\beta$. Crédit : Antoine Benady](images/Softplus.png)
+
+#### Initialisation
+
+De par sa ressemblance avec la ReLU, les poids d'un réseau de neurones paramétré par la Softplus sont initialisés par l'initialisation He (ou Kaiming). Sous certaines conditions, cela revient à une initialisation uniforme.
+
+Pour plus de détails sur l'initialisation, voir [Initialisation]
+
+<br>
+
+#### Parcimonie (sparsity)
+
+Un inconvénient de la fonction Softplus est que 
+$$
+\begin{gather*}
+Softplus(0) \neq 0 \\
+\text{En fait} \; \; Softplus(x) \to 0 \implies x \to -\infty
+\end{gather*}
+$$ 
+
+Cela pose des problèmes pour faire un réseau sparse car les poids et biais associés à un neurone inactif sont non nuls, mais l'inconvénient est apparemment assez mineur.
+
+<br>
+
+Idée Andrei : avec $\beta \gg 0$, on définit une tolérance numérique $\varepsilon$ telle que, avec $s$ la fonction Softplus :
+
+$$s(x) < \varepsilon \implies \hat{s} (x) = 0 \; \; \forall x$$
+
+### Normalisation
+
+Les entrées $\mathbf{X} \in \mathbb{R}^d$ d'un réseau de neurones doivent être transformées vers $[-1, 1]^d$ ou $[0, 1]^d$, sauf dans le cas des fonctions d'activation autonormalisantes (comme la SeLU). Les fonctions convexes croissantes ne possèdent pas cette propriété.
+
+<br>
+
+Il existe deux paradigmes : la **normalisation** et la **standardisation**.
+
+- **Normalisation** : $\mathbf{X} \to [-1, 1]^d$. Très généralement privilégiée ;
+- **Standardisation** : $\mathbf{X} \to \hat{\mathbf{X}} \sim \mathcal{N}(0, \mathbf{1})$. Transformation vers une variable aléatoire $\hat{\mathbf{X}}$ qui suit une distribution gaussienne standard (moyenne nulle, variance unitaire). Seulement préférable si les données sont très éparses et qu'on ne souhaite pas les filtrer. **JAMAIS** utilisée avec des fonctions rapidement constantes comme la fonction tanh, au risque d'une disparition du gradient. 
+
+
+### GSMN
+
+**G**eneralized **S**tandard **M**aterials **N**etwork :
+
+Flaschel, M., Steinmann, P., De Lorenzis, L. & Kuhl, E. Convex neural networks learn generalized standard material models. _Journal of the Mechanics and Physics of Solids_ **106103** (2025)
+
+ICNN classique en apprentissage supervisé avec la fonction Softplus², un réseau de neurones à trois couches et une fonction absolue différentiable pour assurer que les poids entre les couches soient positifs.
+
+$$Softplus^2 (x) = \left[ \frac{1}{\beta} ln(1 + exp(\beta x)) \right]^2$$
+
+avec $\beta = 15$, et 36, 72 et 36 neurones pour les couches et la fonction abs smooth différentiable g : 
+
+$$ g : x \mapsto \sqrt{x^2 + \gamma^2} - \gamma \; , \; \gamma = 0.1$$
+
+Ce qui permet de définir des poids auxiliaires $\mathbf{W}^{aux} \in \mathbb{R}$ tels que $\mathbf{W}^+ = g(\mathbf{W}^{aux}), pour assurer la positivité des poids. De plus, g(0) = 0 assure la parcimonie des poids.
+
+<br> 
+
+#### Analyse fonction Softplus²
+
+Selon Antoine Benady, la fonction Softplus² n'est pas idéale, car une fonction linéaire ne peut pas être approximée par la Softplus², contrairement à la Softplus. 
+De plus, elle ne permet pas forcément de mieux approximer des fonctions quadratiques qu'une Softplus avec $\beta < 1$, voir [Adaptation $\beta$ Softplus]
+
+### Benady
+
+Thèse : Benady, A. Physics-augmented neural networks for constitutive modeling, sous la direction de Ludovic Chamoin et Emmanuel Baranger.
+
+<br>
+
+Antoine Benady utilise des ICNNs particuliers avec une seule couche en apprentissage non supervisé, car n neurones dans une couche sont plus expressifs que n neurones dans 2 couches, ce qui est par ailleurs clair avec [ce site interactif de Tensorflow](https://playground.tensorflow.org/). 
+
+Il utilise la paramétrisation suivante, avec N neurones et une couche : 
+
+$$\psi(\mathbf{x}) = \sum_{i=1}^N s(\mathbf{W}^i (\mathbf{x} - \mathbf{b}^i)^T)$$
+
+avec $s$ la fonction Softplus, $\mathbf{W}^i \in \mathbb{R}^d$ la i-ième ligne de la matrice des poids $\mathbf{W}$ et $\mathbf{b}^i$ la i-ième ligne de la matrice des biais. 
+
+<br>
+Trois choses sont à relever : 
+
+- Les poids $W_{ij} \in \mathbb{R}$ ne sont soumis à **aucune containte**
+- Les biais $b_{ij}$ sont **fixés** avec un argument physique, discuté dans [Biais]
+- Il n'y a pas de couche de passage, jugée inutile ici par l'auteur.
+
+Enfin, l'auteur fait usage de l'[Apprentissage par transfert] pour initialiser les poids de manière intelligente, et utilise comme fonction coût de l'apprentissage non supervisé la [mCRE] (Erreur en relation de comportement modifiée).
+
+### KANs
+
+**Article** : Thakolkaran, P., Guo, Y., Saini, S., Peirlinck, M., Alheit, B., & Kumar, S. (2025). Can KAN CANs? Input-convex Kolmogorov-Arnold Networks (KANs) as hyperelastic constitutive artificial neural networks (CANs). arXiv preprint arXiv:2503.05617.
+
+<br>
+
+Objectif : utiliser des KANs (réseaux de neurones avec des B-splines comme fonctions d'activation) avec des B-splines convexes
+
+![](images/KAN_graph.png)
+
+Valeur d'un neurone $i$ de la couche $\ell$ : $$z^{(\ell)}_i = \sum_{j = 1}^{n_n} g(w_{i, j}^\ell) \, \psi^\ell_{i, j} \left (z_j^{(\ell-1)} \right )$$
+
+avec : $w \in \mathbb{R}$ les poids, $g : \mathbb{R} \mapsto \mathbb{R}^+$ une fonction comme softplus ou valeur absolue différentiable pour que les poids soient positifs, et :
+$$\psi (x) = \sum_{i=1}^{n_b} c_i B_{i,k} (x) \; \; , \; \; \sum_{i=1}^{n_b} B_{i,k} (x) = 1 \; \forall x \in [x_{min}, x_{max}]$$
+
+une fonction d'activation B-spline, avec $[x_{min}, x_{max}]$ le domaine de validité, $B_{i, k}$ la base de fonctions d'ordre $k$ et $c_i$ les points de contrôle. Les B-splines sont échantillonnées uniformément dans un domaine $[a, b]$ tel que $[x_{min}, x_{max}] \subset [a, b]$. Les conditions de convexité et croissance monotone de $\psi$ dans le domaine de validité $[x_{min}, x_{max}]$ sont assurées par : 
+
+$$\left \{ \begin{gather*} c_{i+1} - c_i \geq 0 \implies \frac{\partial \psi}{\partial x} \geq 0 \ \forall x \in [x_{min}, x_{max}] \\ c_{i+2} - c_{i+1} \geq c_{i+1} - c_i \implies \frac{\partial^2 \psi}{\partial x^2} \geq 0 \ \forall x \in [x_{min}, x_{max}] \end{gather*} \right .$$
+
+Un algorithme qui assure que la suite $(c_i)$ vérifie ces propriétés est proposé dans l'article.
+
+Pour assurer les conditions de convexité et croissance monotone hors du domaine de validité $[x_{min}, x_{max}]$, ils ont choisi l'extrapolation linéaire. 
+
+
+### Idées supplémentaires
+
+**Article** : Klein, D. K., Ortigosa, R., Martínez-Frutos, J. & Weeger, O. Finite electro-elasticity with physics-augmented neural networks. _Computer Methods in Applied Mechanics and Engineering_ **400**, 115501 (2022)
+
+<br>
+Idée : adimensionnaliser toutes les équations à l'aide de grandeurs caractéristiques pour que les valeurs des fonctions adimensionnalisées (et leurs dérivées) soient du même ordre de grandeur. C'est particulièrement utile en multiphysique, peut-être pour nous aussi ?
+
+:::
+
+
+## Description thermodynamique {.scrollable}
+
+**A REVOIR AVEC LE LIVRE DE HABIBOU**
+
+Le modèle est entièrement déterminé par des variables macroscopiques (déformation $\varepsilon$, entropie $s$, ...) qui sont mesurables (et contrôlables ?) et des variables dites internes $z$ non mesurables (et non contrôlables ?). L'ensemble des variables est noté $X$. Dans le cas général, on définit un potentiel thermodynamique $\psi(X, \nabla X, \dot{X}, ...)$ qui dépend de $X$ et de ses variations spatiotemporelles, avec la dissipation définie comme 
+
+$$\mathcal{D} = \int_{\Omega} [ \dot{\psi} - T \dot{s} ] \mathrm{d} \Omega$$
+
+$\Omega$ étant le domaine spatial.
+
+**Détailler la procédure de Coleman-Noll**
+
+Pour assurer la stabilité thermodynamique, il faut "simplement" assurer que la dissipation soit positive. 
+
+- Comment définir la dissipation ? Comment la calculer ?
+- Comment facilement vérifier la dissipation positive ?
+
+Trois modèles, du plus au moins général :
+
+1. Dissipation positive (Clausius-Duhem) (Ioannis) : Aucune condition à priori sur l'évolution des variables, mis à part que la dissipation est positive. 
+2. Onsager : matrice de dissipation définie positive (?) : $\dot{X} = \mathbb{L} \partial_X \psi$ : conditions sur la loi d'évolution des variables 
+3. Matériaux standards généralisés (MSG) : Suppose l'existence d'un pseudo-potentiel de dissipation $\phi$ convexe par rapport aux taux de variation des variables, ce qui assure automatiquement la dissipation positive.
+
+
+#### Potentiel de dissipation utilisé
+
+On a : $$\mathbf{\sigma} : \dot{\mathbf{F}} = (\dot{e} - T \dot{s}) + d_1$$
+
+**Toujours vrai ? je sais pas. Parait trop simple**
+avec (définir variables). Objectif : définir $(\dot{e}(\mathbf{F}, s, z) - T \dot{s})$ tel que $\mathbf{\sigma} : \dot{\mathbf{F}} = elastic + d_1$ .
+
+Une description universelle n'existe pas. Souvent, on travaille en conditions isothermes ($dT = 0$). Il est donc intéressant d'exprimer le potentiel thermodynamique en fonction des variables contrôlées, encore mieux celles qui ne varient pas.
+
+En effectuant la **transformée de Legendre** suivante : 
+
+$$
+\begin{gather*}
+w(\varepsilon, T, z) = e - Ts \\
+\dot{w} = \dot{e} - T \dot{s} - s \dot{T} \\
+\implies \dot{e} = \dot{w} + T\dot{s} + s\dot{T} \\
+\text{On a : } \dot{e} - T \dot{s} = \dot{w} + s\dot{T} \\
+\dot{e} - T \dot{s} = \dot{w} \text{ because } \dot{T} = 0
+\end{gather*}
+$$
+
+Si on est isotherme et qu'on contrôle la contrainte $\sigma$, on effectue la transformée de Legendre suivante : 
+
+$$g(\mathbf{\sigma}, T, z) = e(\mathbf{F}, s, z) - Ts - \mathbf{\sigma} : \mathbf{F}$$
+
+avec $g$ l'énergie libre de Gibbs.
+
+Si on contrôle la contrainte $\sigma$, on effectue la transformée de Legendre suivante : 
+
+$$h(\mathbf{\sigma}, s, z) = e(\mathbf{F}, s, z) - \mathbf{\sigma} : \mathbf{F}$$
+
+avec $h$ l'enthalpie.
+
+
+## Duhem {.scrollable}
+
+::: panel-tabset
+
+### Thermodynamique 
+
+Début XXe, stefanou, bla bla définir le cadre, pourquoi utilisé 
+
+On se place dans un cadre isotherme ($dT = 0$), et on suppose qu'on contrôle le système en déplacement. 
+L'énergie interne est alors divisée en deux éléments :
+
+1. L'_énergie libre de Helmholz_ $\psi(\mathbf{F}, T, z)$, qui prend en compte l'énergie de transformation **réversible** (sous quelles conditions autre que isotherme ?), donc aucune dissipation.
+2. La _dissipation_ $d$. On fait une hypothèse de découplage thermomécanique : $d = d_1 + d_2$ avec $d_2$ la dissipation thermique et $d_1$ la dissipation _intrinsèque_, ici mécanique. Il est à noter que la dissipation intrinsèque engendre des variations de température, mais ses variables ne dépendent pas des variations de température. Cette hypothèse est généralement acceptée, particulièrement en transformation isotherme.
+
+avec **insérer équation dissipation complète, Coleman-Noll**
+
+Pour avoir la compatibilité thermodynamique, on ne doit vérifier qu'une seule condition : 
+
+$$d = d_1 + d_2 \geq 0$$
+
+Ici, **insérer équation d_2** $\geq 0$ par définition.
+
+On doit donc vérifier une seule hypothèse : $d_1 \geq 0$.
+<br><br>
+
+#### Problème
+
+Comment calculer $d_1$ ? 
+
+Dans le cas général (voir [Description thermodynamique]), on calcule la dissipation avec les variations de l'énergie interne.
+
+Ici, on fait les hypothèses suivantes :
+<br><br>
+
+###### Hypothèse sur les variables internes
+
+bla bla
+
+
+On suppose qu'il n'y a aucun effort extérieur sur les variables internes. On a donc :
+$$
+\begin{gather*}
+A^d + A^{nd} = 0 \iff A^d = - A^{nd} \\
+\text{Or } A^{nd} := \frac{\partial \psi}{\partial z} \\
+\text{Donc } A^d = - \frac{\partial \psi}{\partial z}
+\end{gather*}
+$$
+
+Ce qui permet de calculer l'apport des variables internes à la dissipation. 
+
+**limites** : Cette condition est en général vraie, à moins d'une source interne d'effort, comme c'est le cas en désintégration radioactive.
+<br><br>
+
+###### Hypothèse sur le taux de déformation
+
+On suppose que la dissipation **ne dépend pas du taux de déformation** $\dot{\mathbf{F}}$. Cette hypothèse n'empêche pas un comportement dépendant du temps (voir GSMN flaschel)
+
+Comme on a : 
+
+$$d_1 = \left ( \mathbf{P} - \frac{\partial \psi}{\partial \mathbf{F}} \right ) \dot{\mathbf{F}} + \cdots \; \; \forall \dot{\mathbf{F}}$$
+
+Alors la dissipation due à $\mathbf{P}$ est nulle.
+<br><br>
+
+#### Calcul de la contrainte
+
+En supposant : $\mathbf{P} = \mathbf{P^d} + \mathbf{P^{nd}}$ avec $\mathbf{P^d}$ et $\mathbf{P^{nd}}$ respectivement ls parties dissipative et non dissipative du premier tenseur de Piola-Kirchhoff, on a :
+
+$$
+\begin{gather*}
+\mathbf{P^{nd}} := \frac{\partial \psi}{\partial \mathbf{F}} \\
+\mathbf{P^d} = \mathbf{P} - \frac{\partial \psi}{\partial \mathbf{F}} = \mathbf{P} - \mathbf{P^{nd}} \\
+\mathbf{P^d} = \frac{\partial d}{\partial \dot{\mathbf{F}}} ?? (jsp)
+\end{gather*}
+$$
+
+Si l'hypothèse d'indépendance de la dissipation par rapport au taux de déformation $\dot{\mathbf{F}}$ est vraie, alors on a :
+
+$$
+\begin{gather*}
+\mathbf{P^d} = \mathbf{0} \iff \mathbf{P^d} = \mathbf{P^{nd}}\\
+\mathbf{P} = \frac{\partial \psi}{\partial \mathbf{F}}
+\end{gather*}
+$$
+
+### Numérique
+
+**Article** : Masi, F. & Stefanou, I. Evolution TANN and the identification of internal variables and evolution equations in solid mechanics. _Journal of the Mechanics and Physics of Solids_ **174**, 105245 (2023).
+
+<br>
+
+Ici, on suppose la dissipation telle que :
+
+$$d = d_1(\dot{z}) + d_2(\nabla T) \; , \; d_2 \geq 0 \, \forall \, \nabla T$$
+
+De plus, Masi et Stefanou travaillent généralement en isotherme donc $d_2 = 0$ et $d = d_1(\dot{z})$.
+
+<br>
+
+#### Calcul de la dissipation
+
+Soit $\mathbf{Z} = [z_1, ..., z_N]^T$ le vecteur des variables internes, et $\mathbf{A^d}$ les forces thermodynamiques dissipatives associées. 
+
+Alors la condition qu'on cherche à vérifier est : 
+
+$$\mathbf{A^d} \dot{\mathbf{Z}}^T \geq 0$$
+
+Comme dit dans l'onglet [Thermodynamique], on suppose $\mathbf{A^d} = - \frac{\partial \psi}{\partial \mathbf{Z}}$ avec $\psi$ un potentiel thermodynamique de notre choix (ici l'énergie libre de Helmholz dans le cadre isotherme). La condition de dissipation positive se réécrit donc :
+
+$$- \frac{\partial \psi}{\partial \mathbf{Z}} \dot{\mathbf{Z}}^T \geq 0$$
+
+Masi et Stefanou utilisent une formulation faible de la contrainte de dissipation positive (forte : architecture ; faible : fonction coût), telle que toute dissipation négative est pénalisée. Ils utilisent la fonction coût suivante : 
+
+$$\mathcal{L}_{dis} = ReLU \left ( - \left ( - \frac{\partial \psi}{\partial \mathbf{Z}} \dot{\mathbf{Z}}^T \right ) \right )$$
+
+Ainsi, toute dissipation négative induit un coût positif, et toute dissipation positive induit un coût nul.
+
+<br>
+
+###### Calcul du taux des variables internes 
+
+Comment calculer $\dot{\mathbf{Z}}$ ? Deux solutions sont proposées par Iioannis Stefanou. 
+
+**Fonctions d'évolution** : un réseau de neurones standard (FFNN), sans conditions, apprend la fonction suivante : $$f : \{ \mathbf{Z}, \mathbf{F} \} \mapsto \dot{\mathbf{Z}}$$. Le coût associé à ce réseau de neurones est la dissipation positive. Ainsi, ce réseau de neurones a pour seul intérêt d'assurer la dissipation. (Est-ce que c'est un réseau d'intégration neuronal ?)
+
+**Calculs préliminaires** : Si la simulation numérique est telle que l'on connaît le vecteur des variables internes $\mathbf{Z}$ pour suffisamment de pas de temps, alors on peut déterminer $\dot{\mathbf{Z}}$ relativement précisément.
+
+<br> 
+
+###### Avantages de la définition de Clausius-Duhem
+
+1. Le calcul du coût associé à la dissipation est simple à mettre en place ;
+2. Le cadre thermodynamique est général, avec peu d'hypothèses sur le matériau.
+
+###### Inconvénients
+
+1. La dissipation positive n'est pas assurée, comme le montre cette courbe de la fonction coût de la dissipation en fonction des epochs :
+![Coût de la dissipation en focntion des epochs](images/dissipation.png)
+
+Ainsi, on voit que la dissipation n'est pas assurée physiquement.
+
+2. Il n'y a aucune assurance de positivité de la dissipation hors des données d'entraînement. Notamment, si overfit alors la dissipation risque d'être aberrante. Une régularisation peut corriger partiellement le problème pour les interpolations, mais pas pour les extrapolations.
+3. Si on calcule une fonction d'évolution, alors les mêmes problèmes se posent concernant le calcul du taux des variables internes $\dot{\mathbf{Z}}$.
+
+<br>
+
+#### Hypothèse sur la positivité de la dissipation 
+
+Ici, on voit que c'est la somme des dissipations des variables internes qui doit être positive. Il est clair qu'une dissipation $\langle z, A^d \rangle$ peut être négative. La question est : est-il possible qu'une dissipation soit négative ? Habibou ne sait pas...
+
+:::
+
+
+## Description Onsagerienne {.scrollable}
+
+**Article** : Huang, S., He, Z., & Reina, C. (2022). Variational Onsager Neural Networks (VONNs): A thermodynamics-based variational learning strategy for non-equilibrium PDEs. Journal of the Mechanics and Physics of Solids, 163, 104856.
+
+<br>
+
+On a vu que la définition générale de Clausius-Duhem ne permet pas, par construction, d'assurer la positivité de la dissipation. Onsager, en 1936, a défini un formalisme qui assure la positivité de la dissipation : 
+
+<br>
+
+#### Hypothèses du principe de réciprocité d'Onsager
+
+1. Le système est proche de l'équilibre thermodynamique
+2. Il existe un nombre fini de variables internes $\mathbf{Z}$ caractérisant l'état du matériau ;
+3. Il existe une relation linéaire, appelée, _coefficient phénoménologique_ $\mathbb{L}$ entre les flux $\dot{\mathbf{Z}}$ et les forces thermodynamiques $\mathbf{A}^d$ telle que $$\dot{Z}_i = \sum_k L_{ik} A^d_k$$
+4. Les processus microscopiques sont **réversibles** (ainsi, pas de plasticité par exemple, mais la viscosité ?)
+5. Le **principe de réciprocité** stipule que les effets de la force $A^d_i$ sur le flux $\dot{Z}_k$ sont les mêmes que les effets de la force $A^d_k$ sur les flux $\dot{Z}_i$. Autrement dit, la matrice $\mathbb{L}$ est symétrique : $$L_{ik} = L_{ki}$$
+
+
+#### Dissipation positive
+
+La dissipation peut s'écrire : 
+$$
+\begin{gather*}
+d = \sum_N \dot{Z}_i A^d_i \\
+\text{Or } \dot{Z}_i = \sum_k L_{ik} A^d_k\\
+\text{Donc } d = \sum_{i, k} L_{ik} A^d_i A^d_k
+\end{gather*}
+$$
+
+En supposant que **la matrice phénoménologique** $\mathbb{L}$ est **définie positive**, on assure la positivité de la dissipation.
+
+<br>
+
+#### Matrice des coefficients et potentiel de dissipation
+
+Ainsi, $\mathbb{L} \in \mathbb{S}_n^+$ . Il s'agit d'une matrice symétrique définie positive.
+
+De plus, soit $\chi_i$ la parité du flux $\dot{Z}_i$. Alors $\mathbb{L} = \chi_i \chi_j L_{ij}$. 
+
+Le principe de réciprocité permet d'écrire le potentiel de dissipation suivant, convexe par construction :
+
+$$
+\begin{gather*}
+\Omega = \frac{1}{2} \left [ \mathbf{A}^d \right ]^T \mathbb{L} \mathbf{A}^d \\
+\Omega^* = \frac{1}{2} \dot{\mathbf{Z}}^T \mathbb{L}^{-1} \dot{\mathbf{Z}} \\
+\dot{\mathbf{Z}} = \frac{\partial \Omega}{\partial \mathbf{A}^d} \\
+\mathbf{A}^d = \frac{\partial \Omega^*}{\partial \dot{\mathbf{Z}}}
+\end{gather*}
+$$
+
+<br>
+
+#### Avantages
+
+1. Description assez générale, tout en assurant la positivité de la dissipation via la construction d'un potentiel convexe
+2. Il faut trouver la matrice $\mathbb{L}$, ce qui représente $\frac{N(N+1)}{2}$ paramètres. En général, ça représente peu de paramètres.
+
+#### Inconvénients
+
+1. Ne modélise que les phénomènes microscopiques (donc pas de plasticité)
+2. Ne modélise que des relations linéaires entres les variables, proches de l'équilibre
+
+
+## Matériaux Standard Généralisés {.scrollable}
+
+::: panel-tabset
+
+### Mathématique
+
+**Article** : Bernard Halphen, Quoc Son Nguyen. Sur les matériaux standard généralisés. Journal de Mécanique, 1975, 14 (1), pp.39-63
+
+
+On suppose qu'il existe un nombre fini de variables permettant de caractériser l'état du matériau. 
+
+
+De plus, on suppose l'hypothèse de dissipativité normale (Moreau), qui est une géléralisation du principe de réciprocité d'Onsager pour les fonctions non-linéaires : 
+
+$$\frac{\partial \dot{Z}_i}{\partial A^d_j} = \frac{\partial \dot{Z}_j}{\partial A^d_k}$$
+
+Cette hypothèse est nécessaire et suffisante pour l'existence d'un potentiel $\phi(\mathbf{A}^d)$ convexe, semi-continu inférieurement (s. c. i.) (c'est-à-dire qu'il a un minimum), tel que dans le processus thermodynamique réel, $\dot{\mathbf{Z}}$ asociée à $\mathbf{A}^d$ est sous-gradient de $\phi$ : $$\dot{\mathbf{Z}} \in \partial \phi(\mathbf{A}^d)$$
+
+Soit la transformée de Legendre-Fenchel : 
+
+$$\phi^* (\dot{\mathbf{Z}}) = \sup_{\mathbf{A}^d} \{\dot{\mathbf{Z}}^T \cdot \mathbf{A}^d - \phi(\mathbf{A}^d)\}$$
+
+Par construction, cette fonction duale est convexe en $\dot{\mathbf{Z}}$, et $\mathbf{A^d}$ est un sous-gradient de $\phi^*$ : $$\mathbf{A^d} \in \partial \phi^*(\dot{\mathbf{Z}})$$
+
+
+De plus, on a la relation :
+$$\phi(\mathbf{A}^d) + \phi^*(\dot{\mathbf{Z}}) = \left [ \mathbf{A}^d \right ]^T \dot{\mathbf{Z}} = d_1$$
+
+
+Si $\phi$ et $\phi^*$ sont différentiables, on retrouve la transformée de Legendre : $$\dot{\mathbf{Z}} = \frac{\partial \phi}{\partial \mathbf{A}^d} \; \; , \; \; \mathbf{A}^d = \frac{\partial \phi^*}{\partial \dot{\mathbf{Z}}}$$
+
+**Questions Legendre et Fenchel**
+
+Legendre fenchel : $\phi^* (A^d) = \sup_{dzdt} {dzdt^T \cdot A^d - \phi(dzdt)}$
+Par construction : convexe dans $A^d$. ($\phi^{**}$ enveloppe convexe de $\phi$)
+
+Legendre : $\psi (\varepsilon, T, z) = e(\varepsilon, s, z) - Ts$
+Donc si $X = (\varepsilon, s)$ et $Y = (\sigma, T)$ alors $e^* (Y) = e(X) - XY$
+
+pq Legendre fenchel : $f^*(y) = xy - f(x)$
+mais Legendre : $f^*(y) = f(x) - xy$ ??
+
+Est-ce que legendre : convexe par construction ? (donc par ex $\psi$ convexe dans T) ?  (je pense pas)
+
+Si je comprends bien : Legendre-fenchel : on fixe x, on regarde tout y 
+Legendre : on suppose y = f'(x), on fixe y, on regarde tout x
+D'où le signe différent, on regarde pas la même variable.
+Et legendre préserve pas la convexité contrairement à legendre-fenchel
+
+### Thermodynamique
+
+**Article** : Flaschel, M., Steinmann, P., De Lorenzis, L. & Kuhl, E. Convex neural networks learn generalized standard material models. _Journal of the Mechanics and Physics of Solids_ 106103 (2025) 
+
+
+Dans les faits, le cadre choisi est souvent isotherme.
+
+On suppose la dissipation telle que :
+
+$$\mathcal{D} = \mathbf{P} : \dot{\mathbf{F}} - \dot{\psi} \geq 0$$
+
+
+avec $\psi(\mathbf{F}, \mathbf{Z})$ l'énergie libre de Helmholz fonction de la déformation et des variables internes, siège des comportements non-dissipatifs (mouais).
+
+On a, en appliquant la règle de dérivation en chaîne : 
+
+$$\dot{\psi} = \frac{\partial \psi}{\partial \mathbf{F}} : \dot{\mathbf{F}} + \left [ \frac{\partial \psi}{\partial \mathbf{Z}} \right ]^T \dot{\mathbf{Z}}$$
+
+En posant les variables non dissipatives suivantes : 
+
+$$\mathbf{P}^{nd} := \frac{\partial \psi}{\partial \mathbf{F}} \; \; , \; \; \mathbf{A}^{nd} := \frac{\partial \psi}{\partial \mathbf{Z}}$$
+
+Et donc : 
+
+$$\mathcal{D} = ( \mathbf{P} - \mathbf{P}^{nd} ) : \dot{\mathbf{F}} - \left [ \mathbf{A}^{nd} \right ]^T \dot{\mathbf{Z}}$$
+
+En posant $\mathbf{P}^d$ et $\mathbf{A}^d$ les forces dissipatives associées, avec $\mathbf{P} = \mathbf{P}^d + \mathbf{P}^{nd}$ et $\mathbf{A}^d = - \mathbf{A}^{nd}$ (voir [Duhem]), alors :
+
+$$\mathcal{D} = \mathbf{P}^d : \dot{\mathbf{F}} + \left [ \mathbf{A}^{d} \right ]^T \dot{\mathbf{Z}}$$
+
+On suppose que les forces dissipatives dérivent d'un potentiel convexe $\phi(\dot{\mathbf{F}}, \dot{\mathbf{Z}})$ qui ne ne dépend que des variation de la déformation et des variables internes, voir l'onglet [Thermodynamique]. De plus, on suppose que la dérivée de $\phi$ est définie, alors :
+
+$$\mathbf{P}^d = \frac{\partial \phi}{\partial \dot{\mathbf{F}}} \; \; , \; \; \mathbf{A}^d = \frac{\partial \phi}{\partial \dot{\mathbf{Z}}}$$
+
+Cette hypothèse permet de réécrire la dissipation : 
+
+$$\mathcal{D} = \frac{\partial \phi}{\partial \dot{\mathbf{F}}} : \dot{\mathbf{F}} + \left [ \frac{\partial \phi}{\partial \dot{\mathbf{Z}}} \right ]^T \dot{\mathbf{Z}}$$
+
+Et on obtient les lois d'état suivantes : 
+
+$$\mathbf{P} = \frac{\partial \psi}{\partial \mathbf{F}} + \frac{\partial \phi}{\partial \dot{\mathbf{F}}} \; \; , \; \; \frac{\partial \phi}{\partial \dot{\mathbf{Z}}} = - \frac{\partial \psi}{\partial \mathbf{Z}}$$
+
+
+Comme discuté dans [Duhem] (probablement), on suppose la dissipation indépendante du taux de déformation $\dot{\mathbf{F}}$, ce qui permet d'écrire les lois d'état : 
+
+$$\mathbf{P} = \frac{\partial \psi}{\partial \mathbf{F}} (\mathbf{F}, \mathbf{Z}) \; \; , \; \; \frac{\partial \phi}{\partial \dot{\mathbf{Z}}} (\dot{\mathbf{Z}}) = - \frac{\partial \psi}{\partial \mathbf{Z}} (\mathbf{F}, \mathbf{Z})$$
+:::
+
+
+## Non-unicité de psi avec Z {.scrollable}
+
+Comme l'a relevé Pierre Ladevèze en 1999, une transformation non-linéaire bijective des variables internes peut résulter dans la même réponse mécanique. 
+
+Sans le cas linéaire, soit un isomorphisme linéaire $\mathbf{T} : \mathbf x \mapsto \mathbf{T}\mathbf{x}$. Supposons la déformation $\mathbf{F}$ indépendante des variables internes $\mathbf{Z}$ et supposons la disippation indépendante du taux de déformation $\dot{\mathbf{F}}$. On introduit alors deux potentiels $\hat{\psi}$ et $\hat{\phi}$ tels que 
+
+$$\hat{\psi} (\mathbf{F}, \mathbf{Z}) = \psi (\mathbf{F}, \mathbf{T}\mathbf{Z}) \; \; , \; \; \hat{\phi}^* (\mathbf{A}^d) = \phi^* (\mathbf{T}^{-T} \mathbf{A}^d)$$
+
+Alors: 
+
+$$
+\begin{gather*}
+\mathbf{P} = \frac{\partial \hat{\psi}}{\partial \mathbf{F}} (\mathbf{F}, \mathbf{Z}) = \frac{\partial \psi}{\partial \mathbf{F}} (\mathbf{F}, \mathbf{T}\mathbf{Z}) \\
+\mathbf{T}^{-1} \dot{\mathbf{Z}} = \frac{\partial \hat{\phi}^*}{\partial \mathbf{A}^d} (\mathbf{A}^d) = \frac{\partial \phi^*}{\partial \mathbf{A}^d} (\mathbf{T}^{-T} \mathbf{A}^d)
+\end{gather*}
+$$
+
+On observe donc que la contrainte est indépendante d'une transformation des variables internes (du moins linéaire), et que des variables internes différentes, avec des variations différentes, donnent la même description thermodynamique.
+
+
+Ladevèze et Chamoin (2024) montrent qu'il existe une transformation non-linéaire $\mathcal{T} : \langle \dot{\mathbf{Z}}, \mathbf{A}^d \rangle \mapsto \langle \mathbf{\tilde{X}}, \mathbf{\tilde{X}} \rangle$ (valide au moins en MSG). Ainsi, les pseudo-potentiels thermodynamiques s'écrivent simplement : 
+
+$$\phi(\mathbf{\tilde{X}}) = \frac{1}{2} \mathbf{\tilde{X}}^T \mathbf{\tilde{X}}$$
+
+Questions :
+
+1. Est-ce utile ?
+2. La transformation est-elle indépendante de la géométrie ou des conditions ? Sinon, pas d'extrapolation possible et c'est un peu inutile non ?
+3. Les variables internes ont-elles un sens ?
+
+A la question 3, les enseignements sont les suivants : 
+
+1. Apprendre les variables internes n'a peut-être pas de sens, cela risquerait de surcontraindre un réseau qui n'en a pas besoin (idée Ioannis avec la POD) ;
+2. On peut apprendre n variables internes, mais il n'y a aucun coût associé à elles (GSMN). Le seul coût est sur les données mesurables (perte de signification du modèle cependant).
+
+Concernant les GSMN, Moritz Flaschel introduit n variables aléatoires, dont le seul intérêt est que les données de contrainte coïncident avec les simulations. 
+
+Question : 
+
+1. Le coût en fonction du nombre de variables internes est-il strictement décroissant (idée POD) ou y-a-t-il un nombre optimal  de variables internes ?
+2. Le calcul de la silouhette en fonction du nombre de variables a-t-il un sens, par exemple en POD ? On sélectionnerait ainsi le nombre de variables le plus significatif.
+
+## Problèmes et autres {.scrollable}
+
+- Pourquoi Ioannis s'embête sans MSG ? 
+
+Car tous les systèmes ne sont pas modélisables par les GSM, notamment les géomatériaux et les couplages multiphysiques, dus à **mettre conditions** (instabilités (bifurcations, snap-back, transitions de phase), comportement adoucissant ? (softening), certaines hystérésis ?)
+
+
+Donc, la définition d'un potentiel thermodynamique convexe permet d'assurer la dissipation, mais ne modélise pas tous les comportements. Supposons donc un modèle thermodynamique très général, capable de prendre en compte tous les effets (transitions de phase, couplages, ...). 
+
+<br>
+
+Y a-t-il des contraintes sur le potentiel thermodynamique ($\psi, e, h, g, ...$) ?
+
+1. Si le matériau est "gentil", en équilibre et en petites déformations, le potentiel est presque tout le temps convexe. Mais est-ce le cas en grandes déformations ?
+2. Physiquement, y a-t-il des contraintes sur la forme du potentiel thermodynamique ?
+
+## Quasiconvexité et ellipticité {.scrollable}
+
+Il y a en effet des contraintes sur la forme de l'énergie libre $\psi$, afin de garantir l'existence d'un minimum ou de garantir la stabilité numérique. Les conditions les plus générales pour les deux sont respectivement la quasiconvexité et l'ellipticité.
+
+::: panel-tabset
+
+### Minimum
+
+Voici, dans l'ordre du plus au moins restrictif (implications) les conditions (globales) nécessaires d'existence d'un minimum (au sens des fonctions) dans les espaces de Sobolev :
+
+Convexité $\implies$ Polyconvexité $\implies$ Quasiconvexité $\implies$ Convexité de rang 1
+
+<br>
+
+Sous réserve d'un problème bien posé, les conditions de convexité, polyconvexité et quasiconvexité sont nécessaires et suffisantes à l'existence d'un minimum dans les espaces de Sobolev. De plus, la condition de convexité assure que ce minimum est unique.
+
+La convexité de rang 1, bien que condition nécessaire, ne garantit pas l'existence d'un minimum sauf cas particuliers, c'est-à-dire les fonctionnelles quasiconvexes.
+
+### Quasiconvexité
+
+Une fonction $\psi : \mathbb{R}^{m \times n} \to \mathbb{R} \cup \{\infty \}$ est **quasiconvexe** si :
+
+$$\psi(\mathbf{F}) \leq \frac{1}{|\Omega|} \int_{\Omega} \psi (\mathbf{F} + \nabla \mathbf{\varphi}(x))\, \mathrm{d}x \; \; \forall \, \varphi \in W_0^{1,p}(\Omega, \mathbb{R}^m)$$
+
+avec $\Omega$ un domaine borné suffisamment lisse et $W_0^{1,p}$ l'espace de Sobolev des fonctions essentiellement bornées avec une dérivée essentiellement bornée et une trace évanescente.
+
+Autrement dit, toute variation locale autour de $\mathbf{F}$ ne diminue pas l'énergie moyenne. Il s'agit d'une condition nécessaire et suffisante pour assurer la semi-continuité inférieure faible séquentielle (sequential weak lower semi-continuity, swlsc) :
+
+<br>
+
+#### Semi-continuité inférieure faible séquentielle
+
+Une fonctionnelle $I[\mathbf{u}] = \int_{\Omega} W(\nabla \mathbf{u}(x)) \mathrm{d}x$ est swlsc si, pour toute suite $(u_n)$ qui converge faiblement vers $u$ dans $W^{1,p}$ on a :
+
+$$\lim \inf_{n \to \infty} I[u_n] \geq I[u]$$
+
+Cette condition cruciale garantit l'existence d'un minimum dans l'espace fonctionnel. 
+
+<br>
+
+#### Utilisation de la quasiconvexité
+
+On voit donc que la quasiconvexité garantit l'existence du minimum. Le problème est que cette condition est **quasiment impossible** à vérifier numériquement et qu'elle ne permet pas de construire des fonctionnelles. 
+
+Il y a deux cas plus faciles à vérifier : 
+
+1. La **polyconvexité**, un cas particulier de la quasiconvexité
+2. La **convexité de rang 1**, une généralisation de la quasiconvexité mais qui ne garantit pas l'existence d'un minimum dans le cas général.
+
+<br>
+
+#### Lien avec la convexité de rang 1
+
+Une fonction $\psi : \mathbb{R}^{m \times n} \to \mathbb{R} \cup \{\infty\}$ est convexe de rang 1 si et seulement si :
+
+$$\psi ( \lambda \nabla u_1 + (1-\lambda) \nabla u_2) \leq \lambda \psi(\nabla u_1) + (1- \lambda)\psi(\nabla u_2)$$
+
+$\forall \; \lambda \in [0,1]$ et $\nabla u_1, \nabla u_2 \in \mathbb{R}^{m \times n}$ avec $rang(\nabla u_1 - \nabla u_2) \leq 1$
+
+Cette condition, plus facile à vérifier que la quasiconvexité, ne garantit malheureusement pas l'existence d'un minimum, sauf hypothèses restrictives sur $\psi$ ou sur les symmétries de $\nabla u$
+
+### Ellipticité
+
+L'ellipticité est une condition **locale** d'existence nécessaire d'une solution locale  _unique_, qui garantit la stabilité numérique. Une équation perd l'ellipticité lorsque, par exemple, il y a flambage ou transition de phase. C'est donc une condition de stabilité numérique, qui **n'est pas reliée à l'existence d'un minimum**. 
+
+#### Question
+
+- Lien avec la coercivité ?
+- Est-ce que conditions globales impliquent ellipticité ? 
+- Si ellipticité => C définie positive, est-ce que ça n'implique pas une forme de convexité ?
+
+<br>
+
+Soit une fonction $\psi(\mathbf{F}, \mathbf{Z})$ à valeurs dans $\mathbb{R}$. Alors la condition d'ellipticité forte, aussi appelée _inégalité de Legendre-Hadamard_, stipule que :
+
+$$(\mathbf{a} \otimes \mathbf{n}) : \partial^2_{\mathbf{F} \mathbf{F}} \psi : (\mathbf{a} \otimes \mathbf{n}) + (\mathbf{a} \otimes \mathbf{n}) : \partial^2_{\mathbf{F} \mathbf{Z}} \psi : (\mathbf{b} \otimes \mathbf{n}) + (\mathbf{b} \otimes \mathbf{n}) : \partial^2_{\mathbf{Z} \mathbf{F}} \psi : (\mathbf{a} \otimes \mathbf{n}) + (\mathbf{b} \otimes \mathbf{n}) : \partial^2_{\mathbf{Z} \mathbf{Z}} \psi : (\mathbf{b} \otimes \mathbf{n}) \geq 0$$
+
+Pour tous vecteurs $\mathbf{a}, \mathbf{b}$ et $\mathbf{n}$.
+
+En particulier, en choisissant $\mathbf{a}$ ou $\mathbf{b}$ nul, on a d'autres équation nécessaires :
+
+$$(\mathbf{a} \otimes \mathbf{n}) : \partial^2_{\mathbf{F} \mathbf{F}} \psi : (\mathbf{a} \otimes \mathbf{n}) \geq 0 \; \; \text{et} \; \; (\mathbf{b} \otimes \mathbf{n}) : \partial^2_{\mathbf{Z} \mathbf{Z}} \psi : (\mathbf{b} \otimes \mathbf{n}) \geq 0$$
+
+En supposant un module tangent $\partial^2 \psi$ découplé entre $\mathbf{F}$ et $\mathbf{Z}$, soit $\partial^2_{\mathbf{F} \mathbf{Z}} \psi = \mathbf{0}$ et $\partial^2_{\mathbf{Z} \mathbf{F}} \psi = \mathbf{0}$, alors les dernières équations suffisent à prouver l'ellipticité.
+
+<br>
+
+#### Lien avec la matrice de rigidité $\mathbf{C}$
+
+La condition d'ellipticité forte est équivalente à la définition positive uniforme de la matrice de rigidité $\mathbf{C}$.
+
+### Images
+
+![Fonction quasiconvexe mais pas polyconvexe](images/quasiconvex.png)
+
+![Enveloppes quasiconvexe et convexe d'une fonction](images/quasiconve_envelope.png)
+:::
+
+## Convexité {.scrollable}
+
+La convexité est la définition la plus restrictive, qui assure l'existence d'un minimum et son unicité. Une fonction $\psi : \mathbb{R}^{m \times n} \to \mathbb{R}$ est convexe si : 
+
+$$\psi ( \lambda \nabla u_1 + (1-\lambda) \nabla u_2) \leq \lambda \psi(\nabla u_1) + (1- \lambda)\psi(\nabla u_2)$$
+
+$\forall \, \lambda \in [0,1]$ et $\nabla u_1, \nabla u_2 \in \mathbb{R}^{m \times n}$
+
+Si la fonction $\psi$ est deux fois dérivable (ce qui est très souvent le cas), alors $\psi$ est convexe si et seulement si sa matrice Hessienne est positive semidéfinie : 
+
+$$\mathbf{H}_{\psi} = \left( \frac{\partial^2 \psi}{\partial x_i x_j} \right) \geq 0$$
+
+Cette condition assure l'existence d'un minimum global unique. C'est donc la meilleure condition pour la stabilité numérique. Cependant, bien que généralement acceptable pour les petites déformations, elle ne l'est plus en grandes déformations, notamment en cas d'adoucissement des métaux ou des mousses par exemple.
+
+## Polyconvexité {.scrollable}
+
+La polyconvexité, introduite par Ball en 1976, est très utile pour définir des modèles d'énergie libre non convexe tout en garantissant l'existence d'un minimum. Analogue à la quasiconvexité, elle en est une version un peu plus restrictive mais beaucoup plus simple à vérifier numériquement. 
+
+<br>
+
+#### Définition
+
+Une fonction $\psi : \mathbb{R}^{m \times n} \to \mathbb{R}$ est polyconvexe si et seulement si pour tout $\mathbf{F} \in \mathbb{R}^{m \times n}$ il existe une fonction associée $\mathcal{P}$ convexe par rapport aux mineurs $T(\mathbf{F})$ de $\mathbf{F}$.
+
+$$\psi(\mathbf{F}) = \mathcal{P} (T(\mathbf{F}))$$
+
+avec $\mathcal{P}$ une fonction convexe par rapport à ses arguments.
+
+<br>
+
+###### Mineurs d'une matrice carrée
+
+Soit $\mathbf{F} \in \mathbb{R}^{n \times n}$. Les _mineurs_ de $\mathbf{F}$ sont les tenseurs $\mathbf{F}, cof(\mathbf{F}), det(\mathbf{F})$ tels que :
+
+$$
+\begin{gather*}
+\mathbf{F} \in \mathbb{R}^{n \times n} \\
+cof(\mathbf{F}) = det(\mathbf{F})\mathbf{F}^{-T} = \frac{\partial det(\mathbf{F})}{\partial \mathbf{F}} \in \mathbb{R}^{n \times n} \\
+det(\mathbf{F}) \in \mathbb{R}
+\end{gather*}
+$$
+
+Alors $\psi(\mathbf{F}) = \mathcal{P}(\mathbf{F}, cof(\mathbf{F}), det(\mathbf{F}))$
+
+<br>
+
+#### Calcul de polyconvexité
+
+$\psi$ est une fonction polyconvexe si et seulement si
+
+$$\mathcal{P}(\lambda \mathbf{F}_1 + (1- \lambda) \mathbf{F}_2, \lambda cof(\mathbf{F}_1) + (1- \lambda) cof(\mathbf{F}_2), \lambda det(\mathbf{F}_1) + (1- \lambda) det(\mathbf{F}_2) \leq \lambda \mathcal{P}(\mathbf{F}_1, cof(\mathbf{F}_1), det(\mathbf{F}_1)) + (1-\lambda) \mathcal{P}(\mathbf{F}_2, cof(\mathbf{F}_2), det(\mathbf{F}_2))$$
+
+avec $\mathcal{P}$ la fonction convexe associée à $\psi$, $\forall \, \lambda \in [0, 1]$ et $\mathbf{F}_1, \mathbf{F}_2 \in \mathbb{R}^{n \times n}$.
+
+<br>
+
+###### Fonction deux fois dérivable
+
+De façon analogue à [Convexité], une condition nécessaire et suffisante pour que $\psi$, deux fois dérivable, soit polyconvexe est que la matrice Hessienne $\mathbf{H}_{\mathcal{P}}$ de la fonction convexe associée $\mathcal{P}$ soit positive semi-définie, c'est-à-dire 
+
+$$\mathbf{v}^T \mathbf{H}_{\mathcal{P}} \mathbf{v} \geq 0$$
+
+## Couples contrainte-déformation {.scrollable}
+
+Il existe différents couples contrainte-déformation selon leur définition vis-à-vis de la la configuration $\mathcal{B} \subset \mathbb{R}^3$ du matériau. 
+
+On distingue la **configuration de référence** $\mathcal{B}_0$, l'état de déformation initial, et la **configuration courante** $\mathcal{B}_t = \mathcal{B}$, l'état de déformation au temps $t$. 
+
+La description par rapport à la configuration initiale est appelée **description lagrangienne** tandis que la description par rapport à la configuration couranteest appelée **description eulérienne**.
+
+Les vecteurs dans la configuration initiale $\mathcal{B}_0$ sont notés en lettres capitales $\mathbf{X}$ tandis que les vecteurs dans la configuration courante sont notés en lettres minuscules $\mathbf{x}$.
+
+::: panel-tabset
+
+### F-P
+
+Le couple $(\mathbf{F}, \mathbf{P})$ exprime la configuration courante dans le référentiel de référence. C'est une description hybride, de tenseurs non symétriques.
+
+<br>
+
+#### Gradient de déformation 
+
+Soit $\mathcal{F} : \mathcal{B}_0 \to \mathcal{B}$ la _déformation_ du matériau, telle que $\mathbf{x} = \mathcal{F}(\mathbf{X})$.
+
+Le **gradient de déformation** $\mathbf{F} \in \mathcal{B} \times \mathcal{B}_0$ est défini par :
+
+$$\mathbf{F} = \mathbf{I} + \nabla_{\mathbf{X}} \mathcal{F} = \mathbf{I} + \frac{\partial \mathbf{x}}{\partial \mathbf{X}}$$
+
+Il s'agit donc du gradient de la _configuration courante_ exprimé dans la _configuration de référence_. Pour garantir un sens physique, 
+
+$$\mathbf{F} \in \mathcal{GL}^+(3) = \{ \mathbf{F} \in \mathbb{R}^{3 \times 3} \; , \; det(\mathbf{F}) > 0 \}$$
+
+Il s'agit donc d'un tenseur inversible de déterminant strictement positif.
+
+<br>
+
+#### Premier tenseur de Piola-Kirchhoff
+
+Le **premier tenseur de Piola-Kirchhoff** $\mathbf{P} \in \mathcal{B} \times \mathcal{B}_0$ exprime les _forces de la configuration courante_ par rapport à une _aire unitaire dans la configuration de référence_.
+
+<br>
+
+Les tenseurs $\mathbf{F}, \mathbf{P}$ sont parfois appelés _tenseurs hybrides_ dus à leur description dans deux référentiels différents. Ce sont des tenseurs **non symétriques**, et dans le continuum de Cauchy (équilibre des moments) on a :
+$$\mathbf{PF}^T = \mathbf{FP}^T$$
+
+Ce qui garantit la cohérence de la définition de l'énergie (symétrie, etc).
+
+<br> 
+
+#### Utilisation
+
+Le couple $\mathbf{F}, \mathbf{P}$ est utilisé pour exprimer la transformation de la configuration courante par rapport à la configuration de référence. Il s'agit de la définition "naturelle" de ces grandeurs.
+
+Ces tenseurs sont très utilisés dans les grandes déformations, notamment car la définition vis-à-vis de la configuration de référence simplifie les calculs.
+
+<br>
+
+#### Problèmes
+
+Comme vu dans [Problème de l'objectivité], les tenseurs $\mathbf{F}$ et $\mathbf{P}$ ne sont pas des tenseurs objectifs, c'est-à-dire que leur formulation dépend de l'orientation du référentiel. Ceci n'est en général **pas physique**, c'est pourquoi ils ne sont en général pas utilisés tels quels, mais plutôt à travers des invariants objectifs. C'est discuté plus en détail dans [Objectivité et convexité de $\mathbf{C}$]
+
+
+#### Questions
+
+1. La non-symétrie des tenseurs est-elle due à l'expression dans deux bases différentes ?
+2. Comment garantir la cohérence de l'énergie dans le cas général avec $\sigma$ non symétrique ?
+
+### C-T
+
+Le couple $(\mathbf{C}, \mathbf{T})$ exprime la configuration de référence dans le référentiel de référence. C'est une description matérielle de tenseurs symétriques.
+
+<br>
+
+#### Tenseur de Cauchy-Green droit
+
+Le **tenseur de Cauchy-Green droit** $\mathbf{C} \in \mathcal{B}_0 \times \mathcal{B}_0$ exprime la déformation de référence dans le référentiel de référence. C'est donc une description purement matérielle. On a :
+
+$$\mathbf{C} = \mathbf{F}^T \mathbf{F}$$
+
+Le tenseur $\mathbf{C}$ est un tenseur **symétrique**.
+
+<br>
+
+#### Second tenseur de Piola-Kirchhoff
+
+Le **second tenseur de Piola-Kirchhoff** $\mathbf{T} \in \mathcal{B}_0 \times \mathcal{B}_0$ exprime les forces dans la configuration de référence, par rapport à une aire unitaire dans la configuration de référence. C'est donc une description purement matérielle. Si le continuum de Cauchy est utilisé, alors le tenseur $\mathbf{T}$ est **symétrique**.
+
+<br>
+
+#### Utilisation
+
+Le couple $(\mathbf{C}, \mathbf{T})$ est utilisé pour construire des lois constitutives objectives et qui respectent la symétrie de l'énergie automatiquement (dans le continuum de Cauchy). 
+
+De plus, la définition dans la configuration de référence permet un calcul plus rapide car la configuration ne change pas.
+
+### B-$\sigma$
+
+Le couple $(\mathbf{B}, \mathbf{\sigma})$ exprime la configuration courante dans le référentiel courant. C'est une description eulérienne de tenseurs symétriques. C'est aussi la seule configuration "exacte".
+
+<br>
+
+#### Tenseur de Cauchy-Green gauche
+
+Le **tenseur de Cauchy-Green gauche** $\mathbf{C} \in \mathcal{B} \times \mathcal{B}$ exprime la déformation courante dans le référentiel courant. C'est donc une description purement eulérienne. On a :
+
+$$\mathbf{B} = \mathbf{F} \mathbf{F}^T$$
+
+Le tenseur $\mathbf{B}$ est un tenseur **symétrique**.
+
+<br>
+
+#### Tenseur des contraintes de Cauchy
+
+Le **tenseur des contraintes de Cauchy** $\mathbf{\sigma} \in \mathcal{B} \times \mathcal{B}$ exprime les forces dans la configuration courante, par rapport à une aire unitaire dans la configuration courante. C'est donc une description purement eulérienne. Si le continuum de Cauchy est utilisé, alors le tenseur $\mathbf{\sigma}$ est **symétrique**.
+
+<br>
+
+#### Utilisation
+
+Le couple $(\mathbf{B}, \mathbf{\sigma})$ est utilisé pour construire des lois constitutives objectives et qui respectent la symétrie de l'énergie automatiquement (dans le continuum de Cauchy), dans des cas très fortement non-linéaires qui dépendent de la configuration actuelle (viscosité ou plasticité en grandes déformations, ...). 
+
+Le formalisme est néanmoins assez lourd car la configuration doit être recalculée à chaque itération.
+
+### $\varepsilon$-$\sigma$
+
+Le couple $(\mathbf{\varepsilon}, \mathbf{\sigma})$ est le couple standard dans l'hypothèse des petites déformations dans le continuum de Cauchy. Dans ce cas, on suppose que la configuration actuelle est égale à la configuration de référence. On a donc :
+
+$$\begin{gather*}
+\mathcal{B} \sim \mathcal{B}_0 \\
+\mathbf{B} \sim \mathbf{C} \; \; , \; \; \mathbf{T} \sim \mathbf{\sigma}
+\end{gather*}
+$$
+
+<br>
+
+#### Tenseur de déformation linéarisée
+
+Le **tenseur de déformation linéarisée** $\mathbf{\varepsilon} \in \mathcal{B}_0 \times \mathcal{B}_0$ est défini comme le développement à l'ordre 1 du **tenseur de Green-Lagrange** $\mathbf{E}$ avec :
+
+$$
+\begin{gather*}
+\mathbf{E} = \frac{1}{2} ( \mathbf{C} - \mathbf{I}) = \frac{1}{2} ( \mathbf{F}^T \mathbf{F} - \mathbf{I}) \\
+\mathbf{E} = \frac{1}{2} ( (\mathbf{I} + \nabla_{\mathbf{X}}\mathbf{x})^T (\mathbf{I} + \nabla_{\mathbf{X}}\mathbf{x}) - \mathbf{I}) = \frac{1}{2} (\nabla_{\mathbf{X}}\mathbf{x} + \nabla_{\mathbf{X}}^T\mathbf{x} + \nabla_{\mathbf{X}}^T\mathbf{x} \nabla_{\mathbf{X}}\mathbf{x}) \\
+\mathbf{\varepsilon} = \frac{1}{2} (\nabla_{\mathbf{X}}\mathbf{x} + \nabla_{\mathbf{X}}^T\mathbf{x}) \\
+\mathbf{E} = \mathbf{\varepsilon} + \mathcal{o}(\nabla_{\mathbf{X}}\mathbf{x})
+\end{gather*}
+$$
+
+<br>
+
+#### \Tenseur des contraintes de Cauchy
+
+Dans l'hypothèse des petites déformations, les configuration sont confondues. Le tenseur des contraintes de Cauchy devient donc $\mathbf{\sigma} \in \mathcal{B}_0 \times \mathcal{B}_0$. Il mesure les forces par rapport à une aire unitaire.
+
+<br>
+
+#### Utilisation
+
+A peu près tout le temps en petites déformations.
+
+
+### Formules
+
+#### Hypothèse de Cauchy
+
+L'hypothèse de Cauchy suppose que, à tout instant, les moments d'un volume unitaire sont équilibrés, ce qui s'écrit :
+
+$$\mathbf{\sigma}^T = \mathbf{\sigma}$$
+
+On a alors : 
+
+$$\mathbf{T}^T = \mathbf{T}$$
+
+<br>
+
+#### Formules de passage 
+
+On note $J = det(\mathbf{F})$.
+
+###### P - $\sigma$
+
+$$
+\begin{gather*}
+\mathbf{P} = J \mathbf{\sigma} \mathbf{F}^{-T} \\
+\mathbf{\sigma} = \frac{1}{J} \mathbf{P} \mathbf{F}^T
+\end{gather*}
+$$
+
+<br>
+
+###### T - P - $\sigma$
+
+$$
+\begin{gather*}
+\mathbf{T} = \mathbf{F}^{-1} \mathbf{P} = J \mathbf{F}^{-1} \mathbf{\sigma} \mathbf{F}^{-T} \\
+\mathbf{\sigma} = \frac{1}{J} \mathbf{F} \mathbf{T} \mathbf{F}^T
+\end{gather*}
+$$
+:::
+
+## Problème de l'objectivité {.scrollable}
+
+Soit $\mathcal{SO}(3)$ le groupe des matrices de rotation de taille 3. Une fonction $f$ est dite objective (dans un **référentiel galiléen**) si :
+
+$$\forall \mathbf{Q} \in \mathcal{SO}(3), \forall \mathbf{F} \in \mathbb{R}^{3 \times 3} \; , \; f(\mathbf{QF}) = f(\mathbf{F})$$
+
+Autrement dit, une fonction est _objective_ si elle est invariante par rotation du référentiel. C'est une condition généralement admise pour constuire des lois constitutives, que la loi ne dépende pas de l'orientation de l'observateur.
+
+Une matrice, en général, n'est pas objective. $\mathbf{F}$, gradient de déformation, n'est par exemple pas une grandeur objective.
+
+<br>
+
+#### Problème avec F
+
+Un potentiel thermodynamique $\psi : \mathbb{R}^{3 \times 3} \to \mathbb{R}$ ne préserve pas l'équilibre du moment angulaire $\mathbf{\sigma} = \mathbf{\sigma}^T$, hypothèse centrale du continuum de Cauchy.
+
+<br>
+
+#### Preuve
+
+Soit $\psi : \mathbf{F} \mapsto tr(\mathbf{F})$. En supposant $\mathbf{P}^d = 0$, on a $\mathbf{P} = \frac{\partial \psi}{\partial \mathbf{F}} = \mathbf{I}$.
+
+Or $\sigma = \frac{1}{J} \mathbf{P} \mathbf{F}^{T}$ avec $J = det(\mathbf{F})$. D'où :
+
+$$\sigma = \frac{1}{J} \mathbf{F}^{T}$$
+
+Or comme $\mathbf{F} \neq \mathbf{F}^T$ dans le cas général, alors $\mathbf{\sigma} \neq \mathbf{\sigma}^T$ et le moment angulaire n'est pas conservé.
+
+Ainsi, si l'argument du potentiel thermodynamique n'est pas une grandeur objective, alors l'équilibre des moments n'est pas respecté.
+
+<br>
+
+Il y a deux manières de pallier ce problème : 
+
+1. Définir des tenseurs objectifs dérivés de $\mathbf{F}$
+2. Définir des _invariants_ objectifs de $\mathbf{F}$
+
+<br>
+
+#### Questions
+
+1. Est-ce que vérifier $\mathbf{PF}^T = \mathbf{FP}^T$ permet de pallier ce problème ? Est-ce que c'est facile à imposer ?
+2. Est-ce que $\psi(\mathbf{F})$ respecte le continuum de Cosserat ?
+3. Est-ce que, si apprentissage non supervisé, ça permet d'apprendre des fonctions complexes ? où ça risque d'overfit ?
+
+
+## Problème des tenseurs objectifs {.scrollable}
+
+Toute matrice inversible réelle se décompose de façon unique en produit d'une matrice orthogonale et d'une matrice symétrique définie positive.
+
+Notamment, comme $\mathbf{F} \in \mathcal{GL}^+ (3)$, alors : 
+
+$$\mathbf{F} = \mathbf{RU} = \mathbf{VR}$$
+
+avec $\mathbf{R} \in \mathcal{O}(3)$ et $\mathbf{U, R}$ matrices symétriques définies positives.
+
+<br>
+
+#### Tenseurs de déformation objectifs
+
+Alors $\mathbf{U}$ (tenseur de déformation droit) et $\mathbf{V}$ (tenseur de déformation gauche) sont des tenseurs objectifs. En effet,
+
+$$\forall \mathbf{Q} \in \mathcal{SO}(3)$$
+
+<br>
+
+#### Problème : Non-convexité de C et B
+
+$\mathbf{C}$ et $\mathbf{B}$ ne sont **pas** convexes ni polyconvexes en $\mathbf{F}$. Ce qui veut dire que si l'on construit une fonction $\psi(\mathbf{C})$, elle ne sera **pas** convexe ni polyconvexe en $\mathbf{F}$ même si elle est convexe ou polyconvexe en $\mathbf{C}$.
+
+Plus particulièrement, $C_{ii}$ sont convexes en $\mathbf{F}$ mais pas $C_{ij}, i \neq j$, de même pour $\mathbf{B}$.
+
+<br>
+
+#### Solutions
+
+1. Si on connaît les symétries du matériau, on peut définir des invariants de symétrie objectifs $\mathcal{I}$ de $\mathbf{F}, \mathbf {C}$ ou $\mathbf{B}$ qui sont convexes ou polyconvexes dans $\mathbf{F}$. Ainsi, une fonction $\psi(\mathcal{I})$ (poly)-convexe dans $\mathcal{I}$ sera (poly)-convexe dans $\mathbf{F}$.
+
+
+
+## Définition par invariants de symétrie isotropes {.scrollable}
+
+Les invariants de symétrie permettent de prendre en compte la symétrie du matériau.
+
+::: panel-tabset
+
+### Naïf
+
+Les trois invariants isotropes de $\mathbf{C}$ sont :
+
+$$
+\begin{gather*}
+\mathcal{I}_1 = tr(\mathbf{C}) \\
+\mathcal{I}_2 = \frac{1}{2}[tr(\mathbf{C})^2 - tr(\mathbf{C}^2)] \\
+\mathcal{I}_3 = det(\mathbf{C}) = det(\mathbf{F})^2 = J^2
+\end{gather*}
+$$  
+
+###### Problèmes
+
+1. $\mathcal{I}_1, \mathcal{I}_2$ dépendent de $J$. Ainsi, la séparation des informations n'est pas optimale ;
+2. $\mathcal{I}_2, \mathcal{I}_3$ ne sont pas convexes dans $\mathbf{F}$ et $\mathcal{I}_2$ n'est pas polyconvexe dans $\mathbf{F}$
+
+<br>
+
+###### Questions
+
+1. Pourquoi trois invariants alors qu'il y a deux coefficients de Lamé ? Prennent en compte le coefficient de Poisson $\nu$ ?
+
+### Volumétrique et déviatorique
+
+Séparer l'invariant volumétrique $J$ des autres.
+
+Les trois invariants sont :
+
+###### Invariant volumétrique 
+
+$$\mathcal{I}_3 = det(C) = J^2$$
+
+###### Invariants déviatoriques
+
+$$
+\begin{gather*}
+\tilde{\mathcal{I}}_1 = J^{-2/3} \mathcal{I}_1 \\
+\tilde{\mathcal{I}}_2 = J^{-4/3} \mathcal{I}_2 
+\end{gather*}
+$$
+
+###### Problèmes
+
+1. $\tilde{\mathcal{I}}_2$ n'est pas polyconvexe en $\mathbf{F}$ (Klein 2022)
+
+### Polyconvexes
+
+Thakolkarran et al. Can KAN CANN (2025) :
+$$
+\begin{gather*}
+\tilde{\mathcal{I}}_1 = J^{-2/3} \mathcal{I}_1 \\
+\mathcal{I}_2^* = (\tilde{\mathcal{I}}_2)^{3/2} = (J^{-4/3} \mathcal{I}_2)^{3/2} \\
+\mathcal{I}_3 = det(F) = J
+\end{gather*}
+$$
+
+On construit alors :
+$$
+\begin{gather*}
+K_1 = (\tilde{\mathcal{I}}_1 - 3) \\
+K_2 = (\mathcal{I}_2^* - 3\sqrt{3}) \\
+K_3 = (\mathcal{I}_3 - 1)^2
+\end{gather*}
+$$
+
+Les invariants $K_1, K_2, K_3$ sont choisis tels que $\mathbf{P}(K_1, K_2, K_3)|_{\mathbf{F} = \mathbf{I}} = \mathbf{0}$
+
+<br>
+
+Klein et al, 2022a :
+
+$$
+\begin{gather*}
+\mathcal{I}_1 = tr(\mathbf{C}) \\
+\mathcal{I}_2 = tr(cof(\mathbf{C})) \\
+\mathcal{I}_3 = det(C) = J^2
+\end{gather*}
+$$
+
+<br>
+
+#### Convexes
+
+Je ne connais que la trace comme invariant convexe...
+
+:::
+
+## Invariants de symétrie anisotropes {.scrollable}
+
+::: panel-tabset
+
+### Isotrope transverse
+
+Schröder et al 2008, Linden 2023
+$$
+\begin{gather*}
+\mathcal{I}_1 = tr(\mathbf{C}) \\
+\mathcal{I}_2 = tr(cof(\mathbf{C})) \\
+\mathcal{I}_3 = det(C) = J^2 \\
+\mathcal{I}_4 = tr(\mathbf{C G}) \\
+\mathcal{I}_5 = tr(cof(\mathbf{C})\mathbf{G})
+\end{gather*}
+$$
+
+avec le tenseur de structure 
+
+$$\mathbf{G} = \begin{pmatrix}
+\beta^2 & 0 & 0 \\
+0 & \frac{1}{\beta} & 0 \\
+0 & 0 & \frac{1}{\beta} \end{pmatrix}$$
+
+avec $\beta$ un paramètre du modèle.
+
+### Anisotrope
+
+Dépend de la symétrie. Les tenseurs de structure peuvent être d'ordre 2, 4 (cubique) ou 6.
+
+Exemple de symétrie cubique (Klein 2022) :
+
+$$
+\begin{gather*}
+\mathcal{I}_1 = tr(\mathbf{C}) \\
+\mathcal{I}_2 = tr(cof(\mathbf{C})) \\
+\mathcal{I}_3 = det(C) = J^2 \\
+\mathcal{J}_7 = \mathbf{C} : \mathbb{G}_{cub} : \mathbf{C} \\
+\mathcal{J}_{11} = cof(\mathbf{C}) : \mathbb{G}_{cub} : cof(\mathbf{C})
+\end{gather*}
+$$
+
+### TBNN
+
+Si on ne connaît pas la symétrie du mtériau mais on sait qu'elle existe (comme dans toutes les lois matériau), alors on peut la trouver avec les Tensor-Basis Neural Networks. Une régularisation permet de trouver la symétrie la plus simple.
+Voir Fuhg et al 2022, et récemment Fuhg et al 2024
+
+![Architecture](images/tbnn.png)
+
+:::
+
+## Problèmes invariants de symétrie {.scrollable}
+
+::: panel-tabset
+
+### det(F)
+
+Si on décide d'utiliser $J = det(\mathbf{F})$ au lieu de $J^2 = det(\mathbf{C})$, alors :
+
+Comme J n'est pas un invariant mais un argument de la polyconvexité $\psi(F, cof F, det F)$, alors il ne doit pas être convexe par rapport aux arguments (lui-même).
+
+Ainsi, la première couche du réseau de neurones doit seulement être convexe par rapport à $J$, et non convexe et monotone croissante.
+
+<br>
+
+#### Solution 1
+
+Ajouter un invariant $\mathcal{I}_3^* = -2J$ (Linden 2022), car, pour toute fonction convexe $f$ :
+
+$$f(J) = s(J) + w s(-2J)$$
+
+avec $w$ un poids et $s$ une fonction convexe monotone croissante.
+
+###### Problème
+
+1. Ajoute un invariant supplémentaire, donc un entraînement plus long.
+
+<br>
+
+#### Solution 2
+
+Voir ISNN
+
+### ISNN
+
+Jadoon et al 2025 (preprint) :
+
+La fonction a des contraintes mathématiques différentes selon chaque argument individuellement. Cela permet d'être convexe et monotone croissant par rapport aux invariants, et seulement convexe par rapport à $J$, sans avoir besoin d'un autre invariant.
+
+### Décomposition 
+
+Parfois la décomposition en invariants de symétrie est impossible, ou alors trop compliquée.
+
+C'est notamment le cas des matériaux aléatoires (imprimés en 3D, ...).
+:::
+
+## Décomposition en invariants bijective {.scrollable}
+
+Décomposer $\mathbf{F}$ par des grandeurs qui maximisent l'orthogonalité de la décomposition sphérique (Loiseau, Desmorat, Kovel, Verchery, Auffray).
+
+La décomposition sphérique sépare l'angle (ou les trois angles en 3D) du reste des invariants, ce qui permet au réseau de neurones d'apprendre mieux (un changement d'angle change une seule variable et non le tenseur entier).
+
+::: panel-tabset
+
+### 2D
+
+En 2D, ça donne :
+
+$$
+\mathbf{t} = \frac{||\mathbf{t}||}{\sqrt{2}} \left ( D_m \mathbf{1} + \sqrt{1 - D_m^2} \ \mathbf{R}(2\theta)\right ) \; , \;
+D_m = \frac{tr(\mathbf{t})}{\sqrt{2} ||\mathbf{t}||} \in [-1,1] \; , \;
+\mathbf{R}(2\theta) = 
+\begin{bmatrix}
+cos(2\theta) & sin(2\theta)\\
+sin(2\theta) & -cos(2\theta)
+\end{bmatrix}
+$$
+
+### 3D
+
+Décomposition par tenseurs harmoniques d'ordre 2 et 4.
+
+### Convexité
+
+Malheureusement, la décomposition sphérique n'est probablement ni convexe ni polyconvexe (à cause de la matrice de rotation notamment).
+
+### Objectivité
+
+Comment faire apprendre l'objectivité ? Par une augmentation artificielle des données. L'idée est simple : 
+
+$$\forall \mathbf{Q} \in \mathcal{SO}(3) \; , \; \psi(\mathbf{QF}) = \psi(\mathbf{F})$$
+
+Ainsi, en connaissant les couples $(\mathbf{F}, \psi(\mathbf{F}))$ par simulation ou essais, on augmente artificiellement les données en créant les couples $(\mathbf{QF}, \psi(\mathbf{F}))$ en échantillonnant efficacement $\mathbf{Q}$.
+
+<br>
+
+#### Problèmes
+
+1. L'augmentation des données rajoute des données d'entraînement, ce qui rajoute du temps d'entraînement ;
+2. On n'a aucune assurance d'objectivité. De plus, il y a un risque d'overfit
+
+### Symétries
+
+Il est possible de faire apprendre la symétrie matériau au modèle, sans avoir besoin d'invariants, via la symétrisation matérielle (Klein 2022). Soit $\mathcal{G}$ le groupe de symétrie et $Q \in \mathcal{O}(3)$ matrices de symétrie du groupe.
+
+L'idée est simple : les potentiels sont moyennés sur la symétrie
+
+$$\psi^{\mathcal{G}} (\mathbf{F}) = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \psi(\mathbf{FQ}; p)$$
+
+ou, dans le cas de la polyconvexité :
+
+$$W = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \mathcal{P}_0 (\mathbf{FQ}, det(\mathbf{Q}) \mathbf{Q} Cof (\mathbf{F}) , det(\mathbf{Q})det (\mathbf{F}) ; p)$$
+
+avec $\mathcal{P}_0 (x ; p)$ la sortie de l'énergie libre de l'ICNN avec les paramètres $p$. 
+
+<br>
+
+#### Groupes de symétrie infinis
+
+Dans le cas des groupes de symétrie infinis (comme les matériaux isotropes transverses), la symétrie peut être approximée par n éléments équidistants du groupe.
+
+:::
+
+## Normalisation et condition de croissance {.scrollable}
+
+L'objectif est de faire correspondre le modèle à la physique.
+
+::: panel-tabset
+
+### Normalisation
+
+La normalisation est définie par 
+
+$$\psi(\mathbf{F = I}) = 0 \; \; et \; \; \mathbf{P}(\mathbf{F = I}) = \mathbf{0}$$
+
+La première condition $\psi(\mathbf{F = I}) = 0$ est facile à mettre en oeuvre et préserve la convexité : on pose $$\psi^{tot} = \psi - \psi(\mathbf{F = I})$$
+
+<br>
+
+La deuxième condition $\mathbf{P}(\mathbf{F = I}) = \mathbf{0}$ est plus délicate. En effet comme c'est une opération sur la dérivée, elle risque de ne pas conserver la convexité comme dans NN-Euclid. Cela est discuté dans (Linden, 2023), et (thakolkaran, 2025) semble implémenter une normalisation convexe dans le cas isotrope via des invariants $K$ spécifiques. 
+
+<br>
+
+Puisque l'énergie de déformation doit augmenter en cas de déformation à partir d'un état sans contrainte, il en découle que :
+
+$$\psi(\mathbf{F}) \geq 0$$
+
+Ce qui est automatique dans le cas polyconvexe.
+
+### Condition de croissance
+
+La condition de croissance est définie par :
+
+$$\psi \rightarrow \infty \; \; si \; \; J = det(\mathbf{F}) \rightarrow 0^+ \; \; et \; \; J \rightarrow \infty$$
+
+Elle assure que l'énergie diverge bien à l'infini dans les valeurs extrêmes. (Linden, 2023) utilisent le terme additionnel :
+
+$$\psi^{growth} = \left( J + \frac{1}{J} -2 \right)^2$$
+
+###### Notes
+
+1. Ça semble important dans le cas des matériaux hautement compressibles.
+
+<br>
+
+###### Problèmes
+
+1. Ça risque d'être inutile si la plage de validité est dans les déformations classiques. Cela risque de surcontraindre le modèle et de le faire apprendre moins bien.
+
+:::
+
+## Initialisation {.scrollable}
+
+::: panel-tabset
+
+### Softplus
+
+la softplus est proche de la ReLU. En général, l'initialisation He (Kaiming) est donc réalisée.
+
+En réalité, pour les petits modèles l'importance du type d'initialisation est limitée, du moment que les poids et les biais soient tous différents (par exemple, **JAMAIS** d'initialisation à zéro)
+
+### Biais
+
+L'idée d'Antoine Benady est de définir le domaine de validité de la fonction (par exemple, $[-v, v]$).
+
+Les biais sont définis de manière uniforme sur cette plage et sont **fixés**. Ainsi, comme son réseau de neurones n'a qu'une seule couche, cela assure que chaque neurone est défini sur une plage précise du domaine de validité.
+
+<br>
+
+###### Avantages
+
+1. Pas de divergence ou de localisation des biais. Cela assure une description de qualité constante dans toute la plage de validité ;
+2. Moins de paramètres $\implies$  moins de données d'entraînement ;
+
+<br>
+
+###### Désavantages
+
+1. Pas de possibilité de localiser la solution. Il y a donc un risque d'ignorer des phénomènes plus petits que la distance caractéristique entre les biais.
+
+### Transfer learning
+
+L'idée est double :
+
+1. Permettre une meilleure convergence du modèle avec moins de données, car le modèle est initialisé par une estimation proche de l'objectif ;
+2. Permettre une extrapolation sensée hors du domaine de validité.
+
+<br>
+
+###### Première étape : régression
+
+On suppose que le comportement est proche d'une loi connue (par exemple Mooney-Rivlin). On effectue donc une régression de la loi connue sur une grande plage de validité, par exemple $[-3v, 3v]$.
+
+<br>
+
+###### Deuxième étape : Apprentissage de la loi
+
+Le modèle est entraîné sur la loi trouvée précédemment, sur la plage $[-3v, 3v]$.
+
+<br>
+
+###### Troisième étape : entraînement
+
+Le modèle bien initialisé est entraîné sur le domaine $[-v, v]$. L'estimation étant proche de la réalité, la convergence devrait être rapide.
+
+![Bleu foncé : réseau initialisé sur une loi linéaire. Turquoise : réseau entraîné. Hors de la plage de validité, il conserve la loi linéaire (thèse d'Antoine Benady)](images/transfer_learning.png)
+
+:::
+
+## Adaptation $\beta$ softplus {.scrollable}
+
+L'image ci-dessous montre que, avec peu de neurones, une fonction Softplus avec $\beta = 1$ approxime mieux la fonction $x \mapsto x^2$ qu'une ReLU ou une fonction Softplus avec $\beta = 10$. 
+
+A l'inverse, avec beaucoup de neurones, une fonction Softplus avec $\beta = 10$ apprxime mieux la fonction qu'avec $\beta = 1$.
+
+La raison vient probablement du fait que, avec beaucoup de neurones, la fonction est approximativement linéaire sur chaque intervalle, ce qui n'est pas le cas avec beaucoup de neurones.
+
+![Gauche : 4 neurones, droite : 16 neurones](images/beta_adapt.png){width = 80%}
+
+<br>
+
+Ainsi, il paraît intéressant d'adapter $\beta$ au nombre de neurones. En supposant les biais fixés, on peut définir $\Delta x$ la l'intervalle entre deux biais. En posant $\varepsilon \ll 1$, on a (Benady) :
+
+$$\left \{ 
+  \begin{gather*}
+  \left. \frac{\partial Softplus(x)}{\partial x} \right | _{- \frac{\Delta x}{2}} < \varepsilon \\
+  \left. \frac{\partial Softplus(x)}{\partial x} \right | _{\frac{\Delta x}{2}} > 1 - \varepsilon
+  \end{gather*}
+  \right .$$
+
+Cela permet à la fonction d'être égale à la Softplus dans l'intervalle $[-\frac{\Delta x}{2}, \frac{\Delta x}{2}]$ et égale à la ReLU ailleurs.
+
+## Neural integration
+
+## Fonction coût {.scrollable}
+
+La fonction coût permet au modèle de prédire correctement les données d'entraînement. 
+
+La forme générale de la fonction coût est :
+
+$$\mathcal{L} = \lambda_{données} \mathcal{L}_{données} + \lambda_{eq} \mathcal{L}_{eq} + \lambda_{dis} \mathcal{L}_{dis} + \lambda_{reg} \mathcal{L}_{regul}$$
+
+avec : 
+
+###### Données
+
+Le coût des données dépend si on utilise l'apprentissage supervisé ou l'apprentissage non supervisé. Il peut être 
+
+$$\mathcal{L}_{data} \sim ||\varepsilon_{data} - \varepsilon_{sim}||^2$$
+
+ou
+
+$$\mathcal{L}_{data} \sim ||\sigma_{data} - \sigma_{sim}||^2$$$
+
+<br>
+
+###### Équilibre
+
+Notamment dans l'apprentissage non supervisé, coût sur l'écart à  : l'équilibre en formulation faible :
+
+$$||div(\sigma_{sim}) - f||$$
+
+<br>
+
+###### Dissipation
+
+Le coût de dissipation est discuté dans [Duhem]. On a :
+
+$$\mathcal{L}_{dis} = ReLU \left ( - \left ( - \frac{\partial \psi}{\partial \mathbf{Z}} \dot{\mathbf{Z}}^T \right ) \right )$$
+
+Si la dissipation est définie positive par le modèle, ce coût n'existe pas.
+
+<br>
+
+###### Régularisation
+
+Permet au modèle de ne pas diverger ou de ne pas overfit, et de trouver la solution plus rapidement. La **régularisation** $\ell_1$ permet un modèle sparse, et la **régularisation** $\ell_2$ permet un modèle où les poids n'explosent pas. Voir aussi la régularisation $\ell_0$
+
+<br>
+
+Rôle, forme générale, autodiff / MD, problèmes explosion / 0 (notamment deep layers)
+
+## Apprentissage supervisé {.scrollable}
+
+Les données d'entraînement contiennent à la fois l'entrée (en général la déformation) et la sortie (l'énergie libre ou la contrainte).
+
+<br>
+
+#### Avantages
+
+1. Facile à implémenter
+2. Permet un apprentissage des bonnes données
+
+<br>
+
+#### Inconvénients
+
+1. Suppose la connaissance de la loi constitutive matériau, pas facile à déterminer pour les matériaux complexes.
+2. Dans le cas d'expériences, suppose la connaissance d'un jumeau numérique suffisamment fiable (compliqué pour matériaux aléatoires) ou calculs sur la structure elle-même, très long si matériaux aléatoires.
+
+## Apprentissage non supervisé {.scrollable}
+
+Les données d'entraînement contiennent seulement l'entrée, et on prédit une sortie acceptable.
+
+<br>
+
+#### Avantages
+
+1. Pas besoin de faire de simulation numérique
+   1. Gain de temps
+   2. Ne suppose pas de loi constitutive connue
+2. Si la loi constitutive est connue, permet un calcul rapide de la loi.
+
+<br>
+
+#### Inconvénients
+
+1. Suppose de connaître le champ en entrée sur toute la structure (DIC / DVC).
+2. Difficile pour l'instant si la loi constitutive est fortement non-linéaire et dissipative (élasto-plastique, visco-plastique, ...)
+
+4 losses : FEMU, Equilibrium Gap, Virtual Fields Methods, modified Constiutive Relation Error
+
+## Coûts de l'apprentissage non supervisé {.scrollable}
+
+::: panel-tabset
+
+### FEMU
+
+$$\mathcal{L}_{FEMU-F} = ||u_{sim} - u_{obs}||^2$$
+
+#### Avantages
+
+1. La plus précise
+2. Robuste au bruit (sensitivité d'ordre 2)
+
+<br>
+
+#### Inconvénients
+
+1. Très lourde
+2. Suppose une mesure de champ complet
+
+### EG
+
+$$\mathcal{L}_{EG} = \sum \left[R - \sum_{fixed DOFs} g \right ]^2 + \sum_{Free DOFs} g^2$$
+
+with $R$ known reaction forces at the boundary and
+
+$$g = \int_{\Omega} \mathbf{P} \nabla \mathbf{N} - \int_{\Omega} \mathbf{f}_v \mathbf{N} - \int_{\partial \Omega} f_s \mathbf{N}$$
+
+the weak formulation of the residual (and $\mathbf{N}$ the shape function of FEM)
+
+<br>
+
+#### Avantages
+
+1. Fast and reliable for low noise
+
+<br>
+
+#### Inconvénients
+
+1. Nécessite des mesures de champ complet
+2. Sensible au bruit (sensitivité d'ordre 4)
+
+### mCRE
+
+$$\mathcal{E}^2_{mCRE} = \int_{\Omega} (\psi(\hat{\mathbf{u}}) - \psi(\hat{\mathbf{v}}) + \left. \frac{\partial \psi}{\partial \mathbf{E}} \right|_{\mathbf{E}(\hat{\mathbf{v}})} : (\mathbf{E}(\hat{\mathbf{v}}) - \mathbf{E}(\hat{\mathbf{u}}))) d \Omega + \alpha || \mathbf{\Pi} \mathbf{E}(\hat{\mathbf{u}}) - \mathbf{E}_{obs}||^2$$
+
+avec $\hat{\mathbf{v}}$ le champ de déplacement solution du problème éléments finis, $\hat{\mathbf{u}}$ le champ de déplacement optimal entre la solution éléments finis et les mesures, et $\mathbf{E}$ la déformation.
+
+<br>
+
+#### Avantages
+
+1. Très robuste, peut prédire des fonctions complexes
+2. Peu sensible au bruit
+3. Ne nécessite pas de champ complet
+
+<br>
+
+#### Inconvénients
+
+1. Lourd en calculs
+
+### VFM
+
+Comme l'équilibrium gap mais avec un champ virtuel fixé.
+
+:::
+
+## Algorithmes de convergence
+
+Newton-Raphson : très lourd, calcule une matrice hessienne, marche surtout en convexe.
+
+
+BFGS, LBFGS : moins lourd mais marche surtout en convexe.
+
+Adam, Nadam, AdamW : En général les meilleurs. AdamW (weight regularization) est en général la meilleure.
+
+## Learning rate
+
+Warmup, patience, LROnPlateau, Cyclique, Cosine Scheduler
+
+## Notes
+
+eps_e contre eps_total
+
+Questions articles masi stefanou
+
+
+# Problèmes aux limites
+
+
+
+# Préparation des données
+
+- Nettoyer les données, ajouter / supprimer du bruit
+- Déterminer le SRVE, calculer les propriétés
+- Faire une POD pour déterminer les variables internes
+
+## Nettoyer les données de déplacement
+
+#### Données expérimentales (DIC/DVC)
+Utiliser des algorithmes de débruitage temporel comme Kernel Ridge Regression ¹ ou Savizky-Golay ²
+
+#### Données numériques
+
+Ajouter du bruit, cohérent avec les outils expérimentaux. 
+
+- Un bruit gaussien avec $\sigma$ constant ne risquerait pas d'être trop parfait ? Est-il utile que $\sigma \sim \hat{\sigma} + \mathcal{N}(0, \gamma)$ ?
+
+:::footer
+1. Thakolkaran, P. _et al._, Can KAN CANs? Input-convex Kolmogorov-Arnold Networks (KANs) as hyperelastic constitutive artificial neural networks (CANs) (2025)
+2. Flaschel, M., Kumar, S. & De Lorenzis, L., Automated discovery of generalized standard material models with EUCLID. _Computer Methods in Applied Mechanics and Engineering_ **405**, 115867 (2023).
+:::
+
+## Nettoyer la tomographie {.scrollable .smaller}
+
+<!-- ::: columns
+::: {.column width="90%"}
+
+![](images/image_analysis.jpg)
+:::
+::: {.column width="10%"}
+:::
+::: -->
+
+::: panel-tabset
+
+### Contraste
+
+Homogénéise le contraste dans l'image, à utiliser si le contraste n'est pas homogène dans l'image, pour une bonne segmentation. Problème : ajoute du bruit dans les régions à faible contraste initial.
+
+<br><br>
+
+### Débruitage 
+
+1. Pour supprimer les "speckles", bruit qui serait segmenté dans l'autre phase, particulièrement lors de l'augmentation du contraste
+2. Pour rendre les bords de la structure plus nets pour la segmentation
+
+<br>
+
+###### Filtre médian
+
+Le filtre classique, calcule la valeur médiane dans un voxel de taille définie. Rapide, marche bien mais rend les bordures floues
+
+###### Filtre guidé
+
+Si le filtre médian n'est pas suffisant, le filtre guidé est mieux, au prix d'un coût supérieur.
+
+<br><br>
+
+### Segmentation
+
+Segmenter l'image en deux phases en fonction du niveau de gris, avec deux types de filtres : 
+
+1. **Filtres globaux** : le seuil de segmentation est constant dans l'image. Exemple : Otsu
+2. **Filtres locaux** : Le seuil change en fonction des propriétés de l'image définie dans une fenêtre d'observation
+
+<br>
+
+###### Otsu
+
+Segmentation globale simple, rapide et efficace, généralement utilisée. Risque de trouer des parois, réparables par watershed (problème du watershed : crée des parois artificielles)
+
+<br> 
+
+###### Sauvola + K-Means
+
+Segmentation locale par Sauvola, en parallèle par K-Means, et l'image finale est l'union en phase solide des deux images segmentées.
+
+1. **Sauvola** : Segmente bien les parois fines, mais grignote les parois épaisses
+2. **K-Means** : Segmente bien les parois épaisses, mais grignote les parois fines
+
+<br><br>
+
+### Réparation
+
+Pour réparer les parois cassées/trouées par la segmentation.
+
+<br>
+
+###### Watershed (puits)
+
+"Remplit" l'image non segmentée jusqu'à un seuil, comme un puits. Les pixels au-dessus du seuil font partie de la phase solide. Rapide, souvent utilisé. Risque de créer des parois artificielles.
+
+<br>
+
+###### Correspondance des coins (corner matching)
+
+Méthode plus "fiable" si les parois sont juste cassées et qu'on doit les réparer, fondée sur la géométrie. 
+Méthode lourde en calculs. 
+Problème : risque de réparer des parois qui étaient cassées de base.
+
+### IA
+
+Possibilité d'entraîner un auto-encodeur (typiquement, autoencodeur variationnel convolutionnel, (Style)GAN, modèle de diffusion par convolution...) pour automatiquement segmenter l'image. En plus, cela permet aussi de générer des structures artificielles par bruit gaussien (Livre de Géron)
+
+### Image
+
+![](images/image_analysis.jpg)
+
+:::
+
+:::footer
+Peng, C. _et al._, Automatic 3D image based finite element modelling for metallic foams and accuracy verification of digital volume correlation. _International Journal of Mechanical Sciences_ **235**, 107715 (2022).
+:::
+
+## Calcul des propriétés {.scrollable}
+
+::: panel-tabset
+### Taille du SRVE
+
+Calcul de la corrélation $S_2$, puis
+$$r_{SRVE} := \min \left \{ r \in \mathbb{R}_+, |S_2(r') - S_2^\infty| \leq \varepsilon, \forall r' \geq r  \right \}$$
+
+![](images/correlation.png){.center width="70%"}
+
+<br><br>
+
+### Propriétés matériau
+
+Propriétés définies à l'échelle du SRVE.
+
+<br>
+
+###### Propriétés déterminées par le procédé 
+
+1. Densité (corrélation $S_1$)
+2. Anisotropie (~ sphericity ?)
+3. Aire des porosités (Aire moyenne)
+
+<br>
+
+###### Propriétés mécaniques importantes mais non controllables
+
+1. Epaisseur des parois ($\pm$ controllable par les paramètres précédents ?)
+
+### Temporelles
+
+Suivi des propriétés matériau en fonction du temps
+
+<br>
+
+###### Avantages
+1. 
+Evolution des propriétés connue (typiquement la densité), pratique pour la compréhension physique
+
+###### Inconvénients
+
+1. Très chronophage de tout traquer ?
+2. Est-il possible de traquer les données d'un SRVE issu de données Synchrotron ?
+3. Si on utilise un jumeau numérique, l'évolution des propriétés matériau a-t-elle un sens ?
+4. Est-ce qu'on s'en fiche pas un peu ?
+:::
+
+## POD / LLE / Autoencodeur {.scrollable}
+
+Objectif: Décomposition spectrale des données en supposant une séparation des variables spatio-temporelles :
+
+$$\mathbf{U}(\mathbf{x}, t) = \sum_{i} \mathbf{\phi}(\mathbf{x} ) \mathcal{Z} (t)$$
+
+$\mathcal{Z}$ sont les variables internes, qui avec les variables macroscopiques ($\varepsilon, \theta, \ldots$) décrivent complètement l'état du matériau
+
+::: panel-tabset
+### POD
+
+Agorithme déterministe qui trouve les directions principales des données spatio-temporelles dans une base euclidienne orthogonale : 
+
+###### Questions
+
+1. POD par SRVE ou globale ?
+2. Si POD globale, pas possible d'isoler les variations locales (par SRVE) si ?
+3. Si POD par SRVE, comment garantir que les variables internes signifient la même chose entre les SRVE ?
+
+###### Avantages
+
+1. Rapide
+2. Déterministe, vecteurs propres classés par contribution à la variance
+3. Si ajout d'une dimension (variable) supplémentaire, pas de modification des précédentes
+4. La reconstruction des données est triviale
+5. Calcul d'une matrice de convariance globale $\implies$ peut permettre de calculer la corrélation $S_2$ directement.
+
+###### Inconvénients
+
+1. Base euclidienne : Pas nécessairement la base optimale d'un manifold, qui peut être courbe.
+
+### LLE
+
+Plongement local linéaire (Local linear embedding) : Aprentissage déterministe d'un manifold
+
+###### Avantages
+
+1. Compresser des données non-linéaires efficacement, de manière déterministe
+2. Peut permettre de représenter de "vraies variables aléatoires" non linéaires par nature
+
+###### Inconvénients
+
+1. Lent (ordre de $\mathcal{O}(m^2)$ avec $m$ le nombre de données)
+2. Directions principales non ordonnées. L'ajout d'une direction principale risque de changer les précédentes
+
+### Autoencodeur
+
+Même idée que la LLE, mais réalisée par réseau de neurones $\implies$ Apprentissage de la décomposition "optimale" du manifold.
+
+###### Avantages
+
+1. Décomposition des données qui minimise le nombre de paramètres (sparse autoencoder, par régularisation $\ell_1$)
+2. Possibilité de générer des données virtuelles réalistes (Variational autoencoder ou GAN pour les champs, StyleGAN pour les images)
+
+###### Inconvénients
+
+1. Nécessite des données d'entraînement
+2. Lent à entraîner (les StyleGANs sont très très lourds, les VAE moins). Pour les AE, en utilisant la transposition des poids pour les couches de décodage, on diminue le nombre de poids par 2
+3. Directions principales non ordonnées. L'ajout d'une nouvelle direction nécessite l'entraînement du modèle et le changement des directions précédentes
+4. Pas forcément simple à calculer, particulièrement les GANs
+
+### Autres algorithmes
+
+Hashage sensible à la proximité (LSH, _locality sensitive hashing_) : Décompose l'espace d'entrée en un grand nombre de variables. Un vecteur d'entrée active peu de variables, et un vecteur similaire active sensiblement les mêmes variables 
+:::
+
+::: footer
+Géron A., Machine Learning avec Scikit-Learn / Deep Learning avec Tensorflow et Keras. _Dunod_ (2023).
+:::
+
+# Validation du modèle
+
+## Echantillonage {.scrollable}
+
+::: panel-tabset
+
+### Stefanou
+
+Article : Masi, F., Stefanou, I., Vannucci, P. & Maffi-Berthier, V. Thermodynamics-based Artificial Neural Networks for constitutive modeling. _Journal of the Mechanics and Physics of Solids_ **147**, 104277 (2021).
+
+<br>
+
+Générer des données issues d'une distribution aléatoire $\mathcal{N}(\mathbb{\varepsilon}_{init}, \mathbf{\sigma})$ à partir d'une condition initiale $\mathbb{\varepsilon}_{init}$.
+
+$$
+\begin{pmatrix}
+\varepsilon_{11} & \varepsilon_{12} & \varepsilon_{13} \\
+\varepsilon_{12} & \varepsilon_{22} & \varepsilon_{23} \\
+\varepsilon_{13} & \varepsilon_{23} & \varepsilon_{33}
+\end{pmatrix}
+\sim \mathcal{N} \left (
+\mathbb{\varepsilon}_{init}
+,
+\begin{pmatrix}
+\sigma_{11} & \sigma_{12} & \sigma_{13} \\
+\sigma_{12} & \sigma_{22} & \sigma_{23} \\
+\sigma_{13} & \sigma_{23} & \sigma_{33}
+\end{pmatrix}
+\right )
+$$
+
+On obtient une grande liste de couples $(\varepsilon, \sigma)$. Ensuite, en mélangeant la liste, on obtient une série de déformtions aléatoires :
+
+![Incréments aléatoires de $\varepsilon_{11}$](images/tann_eps.png)
+
+Ils rajoutent des incréments de $(\varepsilon = 0, \sigma = 0)$ pour apprendre au modèle que $\psi(\varepsilon = 0) = 0$ et $\sigma(\varepsilon = 0) = 0$.
+
+<br>
+
+#### Hypothèses
+
+1. Pas de comportement dépendant de l'histoire
+
+<br>
+
+#### Avantages
+
+1. Permet de'explorer une grande plage de relations constitutives avec un "essai" numérique.
+
+<br>
+
+#### Notes
+
+1. Si la condition de normalisation est imposée, pas besoin d'apprendre les conditions initiales au modèle.
+
+### Einav / De Lorenzis
+
+Articles : Flaschel, M., Kumar, S. & De Lorenzis, L. Automated discovery of generalized standard material models with EUCLID. _Computer Methods in Applied Mechanics and Engineering_ **405**, 115867 (2023).
+
+Masi, F. & Einav, I. Neural integration for constitutive equations using small data. _Computer Methods in Applied Mechanics and Engineering_ **420**, 116698 (2024).
+
+<br>
+
+Générer des données semblables aux expériences réelles (essais de compression uniaxiale / biaxiale, cisaillement, ...).
+
+<br>
+
+#### Hypothèse
+
+1. Si le modèle est entraîné sur des données limitées semblables aux données limitées réelles, il performera mieux lors de l'identification de données expérimentales.
+
+<br>
+
+#### Avantages
+
+1. Si l'hypothèse est vraie, performe mieux pour l'identification de modèle à partir d'expériences.
+
+<br>
+
+#### Inconvénients
+
+1. Explore moins l'espace des lois constitutives que la méthode Ioannis.
+
+### Fuhg
+
+Article : Fuhg, J. N. & Bouklas, N. On physics-informed data-driven isotropic and anisotropic constitutive models through probabilistic machine learning and space-filling sampling. _Computer Methods in Applied Mechanics and Engineering_ **394**, 114915 (2022).
+
+<br>
+
+#### Remarque
+
+Si on utilise une approche par invariants, un échantillonage uniforme / normal du gradient $\mathbf{F}$ résulte en un échantillonage mal distribué dans l'espace des invariants $\implies$ Apprentissage moins bon pour la même quantité de données.
+
+<br>
+
+#### Idée 
+
+Utiliser un échantillonage normal / uniforme dans l'espace des invariants ($\mathcal{I}_1, \mathcal{I}_2, \mathcal{I}_3$ pour les invariants isotropes). 
+
+**Attention** : cela peut résulte en un gradient non physique $\implies$ Construction de conditions basées sur la positivité des valeurs propres de $\mathbf{C} = \mathbf{F}^T \mathbf{F}$.
+
+![Échantillonnage LATIN de $\mathbf{F}$ dans l'espace des invariants](images/lhs_sampling_inv.png)
+
+![Échantillonnage uniforme dans l'espace des invariants avec un algorithme d'optimisation de remplissage d'espace](images/inv_sampling.png)
+
+![Comparaison de l'échantillonnage LATIN de $\mathbf{F}$ (6->6), échantillonage naïf des invariants (3->3) et échantillonage des invariants un algorithme d'optimisation de remplissage d'espace (3->3 SF)](images/sampling_comparison.png)
+
+#### Remarques
+
+- On peut faire la même chose en échantillonant $\mathbf{F}$ beaucoup de fois et en sélectionnant une répartition uniforme dans l'espace des invariants $\implies$ Pas de prise de tête, et le coût de l'échantillonage n'est pas cher payé.
+
+:::

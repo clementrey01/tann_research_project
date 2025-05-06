@@ -6,13 +6,17 @@
 2. **Idea 2** : let the POD/AE provide us with the appropriate internal variables [@piunnoPODTANNApproachMultiscale2025] [@masiEvolutionTANNIdentification2023]
 3. **Idea 3** : do a mix of both
 
+To compute the relevant properties, it is important to first clean the data like in the article [@pengAutomatic3DImage2022] 
+
 The idea of using POD developed in [@piunnoPODTANNApproachMultiscale2025] seems better than using an AE like in [@masiEvolutionTANNIdentification2023]. However, using predefined internal state variables like in [@masiNeuralIntegrationConstitutive2024] seems also promising, especially to understand the relationship between these properties and the stress-strain relationship. Like Idea 3 details it, a mix of both could be implemented.
 
 Turns out [@piunnoPODTANNApproachMultiscale2025] use POD to compress predefined variables. In that case $[\varepsilon^e, \varepsilon^p, J_2]$ for plasticity.
 [@flaschelConvexNeuralNetworks2025] use a predefined number of internal variables, but with no physical meaning to them. They have no information on the internal variables, BUT they use ... supervised learning.
+:: 
 
+Then : based on these properties (likely the S2 correlation which is simpler to calculate), find the **Statistically Representative Volume Element** (minimal voxel size where the statistical properties converge).
 
-Then : based on these properties, find the **Statistically Representative Volume Element** (minimal voxel size where the statistical properties converge).
+$$r_{SRVE} := \min \left \{ r \in \mathbb{R}_+, |S_2(r') - S_2^\infty| \leq \varepsilon, \forall r' \geq r \right \}$$
 
 #### Adding noise
 
@@ -20,7 +24,7 @@ $X \sim \overline{X} \mathcal{N}(0, \sigma) , \sigma = \% \frac{\sum |u_{obs}|}{
 
 #### Denoising
 
-Use algorithms like KRR [@thakolkaranCanKANCANs2025] or the one used by De Lorenzis
+Use algorithms like Kernel Ridge Regression [@thakolkaranCanKANCANs2025] or Savitzky-Golay [@flaschelAutomatedDiscoveryGeneralized2023] 
 
 
 # Boundary Value Problem
@@ -53,9 +57,11 @@ Other idea : Homogeneize the microscale with POD, similar to FFT-based BVP, and 
 
 ## Sampling points
 
-Read about sampling techniques (for supervised learning ig) :
+Read about sampling techniques for the deformation / stress gradients :
 - LATIN sampling
 - Sobol sequences
+- [@masiThermodynamicsbasedArtificialNeural2021a] : normal sampling of the deformation gradient
+- Invariants-based sampling : [@fuhgPhysicsinformedDatadrivenIsotropic2022] develop a sampling based on invariants
 
 Also read this paper : FE ANN : an efficient data-driven multiscale approach based on
 physics-constrained neural networks and automated data mining, by Kalina et al. about automatic data mining
@@ -210,19 +216,19 @@ Polyconvexity : $\delta \gamma \cdot D^2_\gamma \mathcal{P}(\gamma) \cdot \delta
 
 Quasiconvexity (ellipticity) : $(a \otimes b) : D^2_F W(F) : (a \otimes b) \geq 0 \; \forall \; a, b \in \mathbb{R}^3$
 
-Precisely, "quasiconvexit guarantees rank-one convexity and thus finally guarantees that the Euler equations of the associated functional are elliptic"
+Precisely, "quasiconvexity guarantees rank-one convexity and thus finally guarantees that the Euler equations of the associated functional are elliptic"
 
 Quasiconvexity ensures material stability in simulations. Tho almost impossible to do in practice. Hence a special case is polyconvexity, which means convexity wrt to values of F. These values not necessarily being convex in F, it ensures that it is not strictly convex while ensuring stability. However, it may still be too restrictive, see again [[#Why not tensor-basis neural networks ?]]. 
 
 Use Softplus function (detailed in [@benadyPhysicsaugmentedNeuralNetworks]), tune the $\beta$ hyperparam with the supervised initialisation (see more in [[#Guidelines]]) ? See also [@flaschelConvexNeuralNetworks2025]
 
-See ICKANS [@thakolkaranCanKANCANs2025] for Input-convex KANs. Very interesting read, they use convex B-splines, extended to linear for outside of the range. They also use the VFM method for unsupervised learning. Honestly, does not seem worth the hassle given how close to a softplus with learnable $\beta$ it seems.
+See ICKANS [@thakolkaranCanKANCANs2025] for Input-convex KANs. Very interesting read, they use convex B-splines, extended to linear for outside of the range. They also use the VFM method for unsupervised learning. According to Benady, it seems very interesting to implement it.
 
 Advantages of the implementation of Benady : for extrapolation, weights far from the database are never updated ==> predict the initialized supervised model (assuming initialized in a sufficiently large interval)
 
 ## Maybe use neural integration instead of incremental formulation ?
 
-See [@masiNeuralIntegrationConstitutive2024] for the idea. [@benadyPhysicsaugmentedNeuralNetworks] also uses this technique ? for the history-dependent computation.
+See [@masiNeuralIntegrationConstitutive2024] for the idea for the history-dependent computation.
 
 ## Why not tensor-basis neural networks ?
 
@@ -270,11 +276,11 @@ sin(2\theta) & -cos(2\theta)
 \end{bmatrix}
 $$
 It can easily be extended to general tensors, see the literature note. For 3x3 tensors, it seems more complicated, see harmonic tensors. Should talk again with Flavien in that case.
-
+**PROBLEM** : probablement pas convexe ni polyconvexe dans F (typiquement, l'angle $\theta$...)
 ###### Material symmetrization
 
-If not using symmetry-based invariants, it is still possible to ensure material symmetry using material symmetrization [@kleinPolyconvexAnisotropicHyperelasticity2022] .  The idea is quite simple : the potentials are averaged potentials $$\psi^{\mathcal{G}} (\mathbf{F}) = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \psi(\mathbf{FQ})$$
-In the convexity framework, it can be written : $$W = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \mathcal{P}_0 (\mathbf{FQ}, (Cof \mathbf{F} ) \mathbf{Q}, det \mathbf{F} ; p) + W_{vol}$$
+If not using symmetry-based invariants, it is still possible to ensure material symmetry using material symmetrization [@kleinPolyconvexAnisotropicHyperelasticity2022] .  With $Q \in \mathcal{O}(3)$, the idea is quite simple : the potentials are averaged potentials $$\psi^{\mathcal{G}} (\mathbf{F}) = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \psi(\mathbf{FQ})$$
+In the polyconvexity framework, it can be written : $$W = \frac{1}{\#(\mathcal{G})} \sum_{\mathbf{Q} \in \mathcal{G}} \mathcal{P}_0 (\mathbf{FQ}, det(\mathbf{Q}) \mathbf{Q} Cof (\mathbf{F}) , det(\mathbf{Q})det (\mathbf{F}) ; p) + W_{vol}$$
 with $\mathcal{P}_0 (x ; p)$ the free energy ouput of the ICNN with parameters $p$, and $W_{vol}$ the volumetric growth conditions.
 
 According to Habibou, invariants can be suited to describe also history-dependent behaviours, since they impose no conditions on the ISVs.
@@ -357,7 +363,7 @@ However, according to [@masiEvolutionTANNIdentification2023], this is not genera
 [@ladevezeDatadrivenMaterialModeling2024] find a normal mapping for ISVs which allows to write $$\mathbf{\tilde{X}} = \mathbf{I \tilde{Y}}$$ so the ISV and its dual force are equal.
 [@piunnoPODTANNApproachMultiscale2025] kind of discards the internal variables - they are taken into account, but only their dissipation is checked - because of it.
 
-As told in [[#Data preparation]], [@flaschelConvexNeuralNetworks2025] use n unknown variables (could use a sort of silouhette calculation to determine the best number if internal variables), in a supervised setting. [@piunnoPODTANNApproachMultiscale2025] determine their internal variables from the supervised learning, and use POD to compress them into much less data. [@benadyPhysicsaugmentedNeuralNetworks] learns a specific part of the energy with their neural network (for example, learning the type of hardening only).
+As told in [[#Data preparation]], [@flaschelConvexNeuralNetworks2025] use n unknown variables in a supervised setting, in a supervised setting. [@piunnoPODTANNApproachMultiscale2025] determine their internal variables from the supervised learning, and use POD to compress them into much less data. [@benadyPhysicsaugmentedNeuralNetworks] learns a specific part of the energy with their neural network (for example, learning the type of hardening only).
 Idea : with a predefined model, come as close as possible to the reality (unsupervised with mCRE or equilibrium gap for example). That means all variables are predefined. Then, activate the neural network. Either use the same number of variables (or more). Learn the model first in a supervised setting, then try to learn the reality.
  
 
@@ -373,7 +379,7 @@ And in [@piunnoPODTANNApproachMultiscale2025], they don't decompose it in the NN
 
 ###### Deformation gradient
 
-$\mathbf{C} = \mathbf{F^T F}$ should be used instead of $\mathbf{F}$ because of its material frame indifference [@lindenNeuralNetworksMeet2023] ? According to [@lindenNeuralNetworksMeet2023], a NN mapping $\mathbf{F}$ to $\mathbf{P}$ or $\mathbf{\psi}$ directly does not ensure $\mathbf{\sigma} = \mathbf{\sigma}^T$ . Now, is that true for polyconvex settings ? I don't think so. Also, is it bad ? It may be able to learn Cosserat models ?
+$\mathbf{C} = \mathbf{F^T F}$ should be used instead of $\mathbf{F}$ because of its material frame indifference [@lindenNeuralNetworksMeet2023] ? According to [@lindenNeuralNetworksMeet2023], a NN mapping $\mathbf{F}$ to $\mathbf{P}$ or $\mathbf{\psi}$ directly does not ensure $\mathbf{\sigma} = \mathbf{\sigma}^T$ . Is it bad ? It may be able to learn Cosserat models for foams typically.
 According to Habibou, better use $\mathbf{B} = \mathbf{F F^T}$ for large deformations ? They use the invariants of $\mathbf{C}$ in hyperelasticity so...
 formulating the hyperelastic potential in terms of invariants of the right Cauchy–Green tensor implies symmetry of the Cauchy stress tensor σ, which ensures the conservation of angular momentum [@lindenNeuralNetworksMeet2023]
 
@@ -385,7 +391,7 @@ The couples are :
 
 In my very humble opinion : it seems better to learn the constitutive law in an objective setting ? The couple $\mathbf{(B, \sigma)}$ can be used but is apparently computationally heavy due to tracking of all current configurations. The couple $\mathbf{(C, S)}$ seems to be a good option (I know it is too simple, where is the issue ?)
 
-[@thakolkaranNNEUCLIDDeeplearningHyperelasticity2022] use the Green-Lagrange tensor (equivalent of $\mathbf{C}$) : $W(\mathbf{E})$ . Apparently, $\mathbf{E}$ is not fully but only locally convex in $\mathbf{F}$, which is enough for stability ? (not necessarily good for high compression, + [@thakolkaranCanKANCANs2025] use the same tensor but with fully convex invariants)
+[@thakolkaranNNEUCLIDDeeplearningHyperelasticity2022] use the Green-Lagrange tensor (equivalent of $\mathbf{C}$) : $W(\mathbf{E})$ . Apparently, $\mathbf{E}$ is not fully but only locally convex in $\mathbf{F}$, which is enough for stability ? (not necessarily good for high compression, + [@thakolkaranCanKANCANs2025] use the same tensor but with fully polyconvex invariants)
 
 # Validation
 1. Random steps (Technique of Masi / Stefanou) [@piunnoPODTANNApproachMultiscale2025] [@masiEvolutionTANNIdentification2023]
