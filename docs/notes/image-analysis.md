@@ -47,7 +47,7 @@ Descriptors which capture local information
 
 ## Methods to generate microstructure
 
-- Packing-based ([@chakrabortyPhasefieldApproachModel2016]), use log-normal size distribution to generate circular inclusions
+- Packing-based ([@chakrabortyPhasefieldApproachModel2016]), use log-normal size distribution to generate circular inclusions. Can be extremely slow if close to packing density limit (especially RSA) but algorithms now make it very fast (Mérope)
 - Optimisation-based : Minimize an objective function. Most accurate, but **extremely computationally expensive** (see [@jiaoModelingHeterogeneousMaterials2008] and more recent papers about hierarchical and anisotropic media)
 	- Phase-recovery : faster, but still high cost. Need to see more
 - Stochastic function approximation : Learning the microstructure. Do not work with 2-point statistics ? according to [@robertsonEfficientGenerationAnisotropic2022] but much faster than optimization

@@ -1413,7 +1413,7 @@ Ce qui est automatique dans le cas polyconvexe.
 
 ### Condition de croissance
 
-La condition de croissance est définie par :
+La condition de croissance est définie par :Can you sum this up to the style of an intro - literature review for a report  ? The main introduction is what you wrote above, this would be the introduction of the part about AI macroscopic modeling. and add indications of where to place citations
 
 $$\psi \rightarrow \infty \; \; si \; \; J = det(\mathbf{F}) \rightarrow 0^+ \; \; et \; \; J \rightarrow \infty$$
 

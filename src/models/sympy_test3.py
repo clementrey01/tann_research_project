@@ -314,6 +314,6 @@ def run_test(test_type="biaxial", export=True, viz=True):
 
 
 # Choose test type here: "uniaxial" or "biaxial"
-run_test(test_type="uniaxial", export=True, viz=False)
-run_test(test_type="biaxial_1D", export=True, viz=False)
-run_test(test_type="biaxial_surface", export=True, viz=False)
+# run_test(test_type="uniaxial", export=True, viz=False)
+# run_test(test_type="biaxial_1D", export=True, viz=False)
+run_test(test_type="biaxial_surface", export=False, viz=True)
