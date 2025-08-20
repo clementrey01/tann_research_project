@@ -7,37 +7,18 @@ This project relies heavily on the [Thermodynamics-based Artificial Neural Netwo
 
 So far, this project is able to :
 
-- [ ] Recontruct a surrogate structure from an image
-
-  - [ ] Determine the key parameters of an image
 
   - [ ] Reconstruct a surrogate structure from parameters
     - [ ] A 2D structure with circular porosities
-    - [ ] A periodic 2D structure
-    - [ ] A random 2D structure
     - [ ] A 3D structure with spherical porosities
-    - [ ] A periodic 3D structure
-    - [ ] A random 3D structure
-
-- [ ] Simulate the mechanical behaviour of a numerical structure
-
-  - [ ] Extract the main components of the strain field of a structure
-    - [ ] A 2D structure with circular porosities
-    - [ ] A periodic 2D structure
-    - [ ] A random 2D structure
-    - [ ] A 3D structure with spherical porosities
-    - [ ] A periodic 3D structure
-    - [ ] A random 3D structure
-  
-  - [ ] Determine the mechanical properties from the strain field
-    - [ ] A 2D structure with circular porosities
-    - [ ] A periodic 2D structure
-    - [ ] A random 2D structure
-    - [ ] A 3D structure with spherical porosities
-    - [ ] A periodic 3D structure
-    - [ ] A random 3D structure
 
 
+## Useful Files 
+
+The useful files for the internship report are located in the following directoriies :
+- **src/microstructure_generator** : Contains the codes to generate the surrogate microstructure from parameters, and an extensive README file.
+- **src/models/convex_NNs.ipynb** : Jupyter notebook containing all the codes to train the convex neural networks.
+- **src/Synchrotron** : Contains the codes to analyze the synchrotron data, some synchrotron images, and a README file.
 
 ## Setup Instructions
 
