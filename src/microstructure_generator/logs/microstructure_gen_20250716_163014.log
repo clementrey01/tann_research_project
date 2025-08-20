@@ -1,0 +1,70 @@
+2025-07-16 16:30:14,140 - INFO     - Logging to file: /home/clement/tann-research-project/src/microstructure_generator/logs/microstructure_gen_20250716_163014.log
+2025-07-16 16:30:14,141 - INFO     - 
+ 
+ 
+ 
+
+                         __  __ _                    _                   _                  
+                        |  \/  (_) ___ _ __ ___  ___| |_ _ __ _   _  ___| |_ _   _ _ __ ___ 
+                        | |\/| | |/ __| '__/ _ \/ __| __| '__| | | |/ __| __| | | | '__/ _ \
+                        | |  | | | (__| | | (_) \__ \ |_| |  | |_| | (__| |_| |_| | | |  __|
+                        |_|__|_|_|\___|_|  \___/|___/\__|_|   \__,_|\___|\__|\__,_|_|  \___|
+                         / ___| ___ _ __   ___ _ __ __ _| |_ ___  _ __                      
+                        | |  _ / _ \ '_ \ / _ \ '__/ _` | __/ _ \| '__|                     
+                        | |_| |  __/ | | |  __/ | | (_| | || (_) | |                        
+                         \____|\___|_| |_|\___|_|  \__,_|\__\___/|_|
+    
+ 
+ 
+                      
+    
+2025-07-16 16:30:14,141 - INFO     - 
+CONFIG PARAMETERS
+
+2025-07-16 16:30:14,141 - INFO     - Using default parameters
+2025-07-16 16:30:14,141 - INFO     - Structure type: sphere_packing
+2025-07-16 16:30:14,141 - INFO     - Dimension: 3d
+2025-07-16 16:30:14,141 - INFO     - Domain size: [1.0, 1.0, 1.0]
+2025-07-16 16:30:14,141 - INFO     - Resolution: [100, 100, 100]
+2025-07-16 16:30:14,141 - INFO     - Target porosity: 0.400
+2025-07-16 16:30:14,141 - INFO     - Max attempts: 1000
+2025-07-16 16:30:14,141 - INFO     - Batch size: 100
+2025-07-16 16:30:14,141 - INFO     - Margin: 0.005
+2025-07-16 16:30:14,141 - INFO     - Type: monodisperse
+2025-07-16 16:30:14,141 - INFO     - Radius: 0.1
+2025-07-16 16:30:14,141 - INFO     - Move factor: 0.05
+2025-07-16 16:30:14,141 - INFO     - 
+
+2025-07-16 16:30:14,141 - INFO     - 
+GENERATING ONE 3D SPHERE_PACKING MICROSTRUCTURE WITH DOMAIN SIZE [1.0, 1.0, 1.0]...
+
+2025-07-16 16:30:14,141 - INFO     - 
+
+
+2025-07-16 16:30:14,141 - INFO     - Generating structure 1/1 ██████████████████████████████ 100.0%
+2025-07-16 16:30:18,333 - ERROR    - Maximum tries reached without achieving the desired error.
+2025-07-16 16:30:18,333 - INFO     - 
+
+2025-07-16 16:30:18,334 - INFO     - ✓ Generated 66 spheres with porosity 0.276
+2025-07-16 16:30:18,334 - INFO     - Target porosity was 0.400
+2025-07-16 16:30:18,334 - INFO     - Elapsed time : 4.192
+2025-07-16 16:30:18,334 - INFO     - 
+
+2025-07-16 16:30:18,334 - INFO     - 
+Generating figures...
+
+2025-07-16 16:30:25,919 - INFO     - 
+
+2025-07-16 16:30:25,919 - INFO     - ✓ Generated microstructure 1/1
+2025-07-16 16:30:25,919 - INFO     - 
+MICROSTRUCTURE SUCCESSFULLY GENERATED
+
+2025-07-16 16:30:25,919 - INFO     - Summary:
+2025-07-16 16:30:25,920 - INFO     - - Generated: 1 3d sphere_packing structure(s)
+2025-07-16 16:30:25,920 - INFO     - - Final porosity: 0.276 (target: 0.400)
+2025-07-16 16:30:25,920 - INFO     - 
+
+2025-07-16 16:30:25,920 - WARN     - Microstructures were not saved. If you want to save them, use --save-vtk
+2025-07-16 16:30:25,920 - WARN     - No figure saved. If you want to save them, use --save-images
+2025-07-16 16:30:25,920 - INFO     - --all-outputs can be used to save and display everything
+2025-07-16 16:30:25,921 - INFO     - Log saved to: /home/clement/tann-research-project/src/microstructure_generator/logs/microstructure_gen_20250716_163014.log
